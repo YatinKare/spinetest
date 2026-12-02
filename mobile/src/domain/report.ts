@@ -48,7 +48,7 @@ export function reportHtml(assessment: Assessment, language = "en"): string {
   const status = isComplete(assessment)
     ? t("Standing photo and three trunk-rotation readings recorded")
     : t("Standing photo recorded · trunk rotation incomplete");
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+  return `<!doctype html><html lang="${language.startsWith("ko") ? "ko" : "en"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
     @page{margin:42px}body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans CJK KR",Helvetica,Arial,sans-serif;color:#18233b;font-size:12px;line-height:1.6}h1{font-size:28px;margin:4px 0}h2{font-size:17px;margin:22px 0 8px}.brand{font-weight:700;color:#315efb;letter-spacing:1px}.muted{color:#65738c}.status{padding:10px 14px;background:#edf2ff;border-radius:8px}table{width:100%;border-collapse:collapse}td{padding:8px;border-bottom:1px solid #e3e9f3}td:last-child{text-align:right;font-weight:600}svg{display:block;margin:0 auto}.note{margin-top:22px;border-top:1px solid #e3e9f3;padding-top:12px;font-size:10px}section{break-inside:avoid}
     </style></head><body><div class="brand">SpineTest</div><h1>${escapeHtml(t("Assessment report"))}</h1><p class="muted">${escapeHtml(date)}</p><p class="status">${escapeHtml(status)}</p>
     <section><h2>${escapeHtml(t("Standing alignment"))}</h2><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250" width="360" height="215"><line x1="${mapped[0]!.x}" y1="${mapped[0]!.y}" x2="${mapped[2]!.x}" y2="${mapped[2]!.y}" stroke="#8493af" stroke-width="2" stroke-dasharray="5 5"/><polyline points="${mapped

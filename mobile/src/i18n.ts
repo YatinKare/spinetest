@@ -1,12 +1,10 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
-
-const languageKey = "spinetest.language.v1";
 
 // English source strings are keys so untranslated additions remain readable.
 // Domain identifiers and saved assessment data never use these labels as keys.
 const en: Record<string, string> = {
+  "Could not save language": "Could not save language",
   SpineTest: "SpineTest", "Before you begin": "Before you begin",
   "Language": "Language", "Begin calibration": "Begin calibration", "Regional rotation": "Regional rotation",
   "Standing photo and three trunk-rotation readings recorded": "Standing photo and three trunk-rotation readings recorded", "Standing photo recorded · trunk rotation incomplete": "Standing photo recorded · trunk rotation incomplete",
@@ -117,6 +115,7 @@ const en: Record<string, string> = {
 };
 
 const ko: Record<string, string> = {
+  "Could not save language": "언어 설정을 저장하지 못했습니다",
   "Before you begin": "시작하기 전에", "An operator guides each step": "진행자가 각 단계를 안내합니다",
   Language: "언어", "Begin calibration": "보정 시작", "Regional rotation": "부위별 회전",
   "Standing photo and three trunk-rotation readings recorded": "선 자세 사진과 세 부위 몸통 회전이 기록되었습니다", "Standing photo recorded · trunk rotation incomplete": "선 자세 사진 기록 완료 · 몸통 회전 미완료",
@@ -166,21 +165,11 @@ void i18n.use(initReactI18next).init({
   resources: { en: { translation: en }, ko: { translation: ko } },
   lng: "ko",
   fallbackLng: "en",
+  keySeparator: false,
+  nsSeparator: false,
   interpolation: { escapeValue: false },
   returnNull: false,
 });
-
-export async function loadPreferredLanguage() {
-  const value = await AsyncStorage.getItem(languageKey);
-  const language = value === "en" || value === "ko" ? value : "ko";
-  await i18n.changeLanguage(language);
-  return language;
-}
-
-export async function setPreferredLanguage(language: "ko" | "en") {
-  await AsyncStorage.setItem(languageKey, language);
-  await i18n.changeLanguage(language);
-}
 
 export const localeForLanguage = (language: string) =>
   language.startsWith("ko") ? "ko-KR" : "en-US";
