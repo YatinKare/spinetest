@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Svg, { Circle, Ellipse, Line, Polygon, Text as SvgText } from "react-native-svg";
@@ -14,6 +15,7 @@ const shade = (selected: boolean, light: number, regional: boolean) => {
 };
 
 export function SpineView({ assessment }: { assessment: Assessment }) {
+  const { t } = useTranslation();
   const [selected, setSelected] = useState<Region>(() => regions.find((region) => regionalDegrees(assessment, region) !== null) ?? "upperThoracic");
   const [rotation, setRotation] = useState(initialRotation);
   const [width, setWidth] = useState(0);
@@ -49,9 +51,9 @@ export function SpineView({ assessment }: { assessment: Assessment }) {
   return (
     <View style={styles.card}>
       <View style={styles.row}>
-        <Text style={[styles.h2, { flex: 1 }]}>Regional rotation</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Reset spine view" onPress={() => setRotation(initialRotation)} style={spine.reset}>
-          <Text style={spine.resetText}>Reset view</Text>
+        <Text style={[styles.h2, { flex: 1 }]}>{t("Regional rotation")}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel={t("Reset spine view")} onPress={() => setRotation(initialRotation)} style={spine.reset}>
+          <Text style={spine.resetText}>{t("Reset view")}</Text>
         </Pressable>
       </View>
       <GestureDetector gesture={Gesture.Race(pan, tap)}>
@@ -60,10 +62,10 @@ export function SpineView({ assessment }: { assessment: Assessment }) {
           onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
           accessible
           accessibilityRole="adjustable"
-          accessibilityLabel="Rotatable schematic spine and pelvis"
-          accessibilityHint="Drag to rotate. Use the region buttons below to select a reading."
-          accessibilityValue={{ text: `Rotation ${Math.round(rotation.yaw * 180 / Math.PI)} degrees` }}
-          accessibilityActions={[{ name: "increment", label: "Rotate right" }, { name: "decrement", label: "Rotate left" }]}
+          accessibilityLabel={t("Rotatable schematic spine and pelvis")}
+          accessibilityHint={t("Drag to rotate. Use the region buttons below to select a reading.")}
+          accessibilityValue={{ text: t("Rotation {{degrees}} degrees", { degrees: Math.round(rotation.yaw * 180 / Math.PI) }) }}
+          accessibilityActions={[{ name: "increment", label: t("Rotate right") }, { name: "decrement", label: t("Rotate left") }]}
           onAccessibilityAction={(event) => setRotation((current) => ({ ...current, yaw: current.yaw + (event.nativeEvent.actionName === "increment" ? 0.3 : -0.3) }))}
         >
           <Svg width="100%" height="100%" viewBox="0 0 340 340" accessible={false}>
@@ -81,29 +83,29 @@ export function SpineView({ assessment }: { assessment: Assessment }) {
                 <React.Fragment key={region}>
                   <Line x1={anchor.x + 13} y1={anchor.y} x2="210" y2={y} stroke={color} strokeWidth={selected === region ? 1.5 : 0.8} />
                   <Circle cx={anchor.x + 13} cy={anchor.y} r="3" fill={color} />
-                  <SvgText x="218" y={y - 7} fill={color} fontSize="11" fontWeight="600">{regionLabels[region]}</SvgText>
-                  <SvgText x="218" y={y + 10} fill={colors.navy} fontSize="13" fontWeight="700">{reading === null ? "Not recorded" : signedDegrees(reading)}</SvgText>
-                  {reading !== null && <SvgText x="218" y={y + 25} fill={colors.muted} fontSize="10">{rotationDirection(reading)}</SvgText>}
+                  <SvgText x="218" y={y - 7} fill={color} fontSize="11" fontWeight="600">{t(regionLabels[region])}</SvgText>
+                  <SvgText x="218" y={y + 10} fill={colors.navy} fontSize="13" fontWeight="700">{reading === null ? t("Not recorded") : signedDegrees(reading)}</SvgText>
+                  {reading !== null && <SvgText x="218" y={y + 25} fill={colors.muted} fontSize="10">{t(rotationDirection(reading))}</SvgText>}
                 </React.Fragment>
               );
             })}
           </Svg>
         </View>
       </GestureDetector>
-      <Text style={styles.small}>Drag to rotate · tap a region</Text>
+      <Text style={styles.small}>{t("Drag to rotate · tap a region")}</Text>
       <View style={spine.chips}>
         {regions.map((region) => (
-          <Pressable key={region} accessibilityRole="button" accessibilityState={{ selected: region === selected }} accessibilityLabel={`${regionLabels[region]}, ${regionalDegrees(assessment, region) === null ? "not recorded" : `${signedDegrees(regionalDegrees(assessment, region)! )}, ${rotationDirection(regionalDegrees(assessment, region)!)}`}`} onPress={() => setSelected(region)} style={[spine.chip, selected === region && spine.activeChip]}>
-            <Text style={[spine.chipText, selected === region && { color: colors.blue }]}>{regionLabels[region]}</Text>
+          <Pressable key={region} accessibilityRole="button" accessibilityState={{ selected: region === selected }} accessibilityLabel={`${t(regionLabels[region])}, ${regionalDegrees(assessment, region) === null ? t("Not recorded") : `${signedDegrees(regionalDegrees(assessment, region)! )}, ${t(rotationDirection(regionalDegrees(assessment, region)!))}`}`} onPress={() => setSelected(region)} style={[spine.chip, selected === region && spine.activeChip]}>
+            <Text style={[spine.chipText, selected === region && { color: colors.blue }]}>{t(regionLabels[region])}</Text>
           </Pressable>
         ))}
       </View>
       <View style={spine.reading} accessibilityLiveRegion="polite">
-        <Text style={styles.small}>{regionLabels[selected]} · ATR</Text>
-        <Text style={spine.value}>{value === null ? "Not recorded" : signedDegrees(value)}</Text>
-        {value !== null && <Text style={styles.body}>{rotationDirection(value) === "Level" ? "Level" : `Person’s ${rotationDirection(value).toLowerCase()}`}</Text>}
+        <Text style={styles.small}>{t(regionLabels[selected])} · ATR</Text>
+        <Text style={spine.value}>{value === null ? t("Not recorded") : signedDegrees(value)}</Text>
+        {value !== null && <Text style={styles.body}>{t(rotationDirection(value))}</Text>}
       </View>
-      <Text style={styles.small}>Schematic anatomy; recorded ATR does not determine spine shape.</Text>
+      <Text style={styles.small}>{t("Schematic anatomy; recorded ATR does not determine spine shape.")}</Text>
     </View>
   );
 }

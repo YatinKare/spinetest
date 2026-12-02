@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Image, StyleSheet, Text, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
@@ -34,6 +35,7 @@ export function PhotoMarker({
   onSelect: (index: number) => void;
   onPlace: (point: Point) => void;
 }) {
+  const { t } = useTranslation();
   const [size, setSize] = useState({ width: 0, height: 0 });
   const zoom = useSharedValue(1),
     panX = useSharedValue(0),
@@ -129,7 +131,7 @@ export function PhotoMarker({
           <Animated.View
             style={StyleSheet.absoluteFill}
             accessible
-            accessibilityLabel="Photo marking canvas. Pinch to zoom, drag to pan, tap to place the current landmark."
+            accessibilityLabel={t("Photo marking canvas. Pinch to zoom, drag to pan, tap to place the current landmark.")}
           >
             <Animated.View
               style={[
@@ -174,7 +176,7 @@ export function PhotoMarker({
               { textAlign: "center", fontSize: 10, lineHeight: 13 },
             ]}
           >
-            {landmarks[active]!.title}
+            {t(landmarks[active]!.title)}
           </Text>
         </Glass>
       </View>

@@ -1,10 +1,12 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import Svg, { Circle, Line, Polyline, Text as SvgText } from "react-native-svg";
 import { type Assessment, landmarks } from "../domain/assessment";
 import { colors, styles } from "../theme";
 
 export function AlignmentPlot({ assessment }: { assessment: Assessment }) {
+  const { t } = useTranslation();
   const [selected, setSelected] = useState<number | null>(null);
   const points = assessment.photo.points;
   const minX = Math.min(...points.map((p) => p.x)),
@@ -23,14 +25,14 @@ export function AlignmentPlot({ assessment }: { assessment: Assessment }) {
   return (
     <View style={styles.card}>
       <View style={styles.row}>
-        <Text style={styles.h2}>Standing alignment</Text>
-        <Text style={styles.small}>Rear view</Text>
+        <Text style={styles.h2}>{t("Standing alignment")}</Text>
+        <Text style={styles.small}>{t("Rear view")}</Text>
       </View>
       <Svg
         width="100%"
         height={290}
         viewBox="0 0 320 290"
-        accessibilityLabel="Standing alignment plot of five marked landmarks. Dashed line connects neck and lower back."
+        accessibilityLabel={t("Standing alignment plot of five marked landmarks. Dashed line connects neck and lower back.")}
       >
         {[60, 110, 160, 210, 260].map((x) => (
           <Line key={x} x1={x} y1="20" x2={x} y2="260" stroke={colors.line} />
@@ -69,7 +71,7 @@ export function AlignmentPlot({ assessment }: { assessment: Assessment }) {
               r="20"
               fill="transparent"
               onPress={() => setSelected(i)}
-              accessibilityLabel={landmarks[i]!.title}
+              accessibilityLabel={t(landmarks[i]!.title)}
             />
             <Circle
               pointerEvents="none"
@@ -92,16 +94,16 @@ export function AlignmentPlot({ assessment }: { assessment: Assessment }) {
           </React.Fragment>
         ))}
         <SvgText x="28" y="282" fill={colors.muted} fontSize="11">
-          Person’s left
+          {t("Person’s left")}
         </SvgText>
         <SvgText x="214" y="282" fill={colors.muted} fontSize="11">
-          Person’s right
+          {t("Person’s right")}
         </SvgText>
       </Svg>
       <Text style={styles.small}>
         {selected === null
-          ? "Tap a landmark to identify it. Dashed line: neck to lower-back reference."
-          : `${selected + 1}. ${landmarks[selected]!.title}`}
+          ? t("Tap a landmark to identify it. Dashed line: neck to lower-back reference.")
+          : `${selected + 1}. ${t(landmarks[selected]!.title)}`}
       </Text>
     </View>
   );

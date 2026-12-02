@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Alert,
@@ -52,6 +53,7 @@ export function StandingFlow({
   onClose: () => void;
   onComplete: (assessment: Assessment) => Promise<void>;
 }) {
+  const { t } = useTranslation();
   const [step, setStep] = useState<
     "instructions" | "camera" | "capture" | "mark" | "review"
   >("instructions");
@@ -99,12 +101,12 @@ export function StandingFlow({
   const close = () => {
     if (operationActive.current) return;
     Alert.alert(
-      "Leave assessment?",
-      "This unfinished photo will be discarded.",
+      t("Leave assessment?"),
+      t("This unfinished photo will be discarded."),
       [
-        { text: "Keep assessing", style: "cancel" },
+        { text: t("Keep assessing"), style: "cancel" },
         {
-          text: "Leave",
+          text: t("Leave"),
           style: "destructive",
           onPress: () => {
             if (!operationActive.current) onClose();
@@ -192,9 +194,9 @@ export function StandingFlow({
   return (
     <View style={styles.screen}>
       <Header
-        title="Standing photo"
+        title={t("Standing photo")}
         onBack={close}
-        backLabel="Close"
+        backLabel={t("Close")}
         backDisabled={busy}
       />
       {step === "instructions" && (
@@ -216,7 +218,7 @@ export function StandingFlow({
                 contentContainerStyle={{ padding: 26, gap: 20 }}
               >
                 <Text style={styles.eyebrow}>
-                  STANDING PHOTO · {i + 1} OF 3
+                  {t("STANDING PHOTO · {{current}} OF 3", { current: i + 1 })}
                 </Text>
                 <View
                   style={[
@@ -226,8 +228,8 @@ export function StandingFlow({
                 >
                   <Anatomy height={270} landmark={slide.landmark} />
                 </View>
-                <Text style={styles.title}>{slide.title}</Text>
-                <Text style={styles.subtitle}>{slide.text}</Text>
+                <Text style={styles.title}>{t(slide.title)}</Text>
+                <Text style={styles.subtitle}>{t(slide.text)}</Text>
               </ScrollView>
             ))}
           </ScrollView>
@@ -248,11 +250,11 @@ export function StandingFlow({
           </View>
           {error && (
             <Text style={[styles.error, { marginHorizontal: 22 }]}>
-              {error}
+              {t(error)}
             </Text>
           )}
           <BottomAction
-            label={page === 2 ? "Open camera" : "Continue"}
+            label={t(page === 2 ? "Open camera" : "Continue")}
             onPress={() =>
               page === 2
                 ? void openCamera()
@@ -268,10 +270,8 @@ export function StandingFlow({
       {step === "camera" && (
         <>
           <View style={{ paddingHorizontal: 22, paddingBottom: 12 }}>
-            <Text style={styles.h2}>Frame the standing back</Text>
-            <Text style={styles.small}>
-              Feet level · arms relaxed · phone level
-            </Text>
+            <Text style={styles.h2}>{t("Frame the standing back")}</Text>
+            <Text style={styles.small}>{t("Feet level · arms relaxed · phone level")}</Text>
           </View>
           {!permission ? (
             <ActivityIndicator />
@@ -303,14 +303,13 @@ export function StandingFlow({
             </View>
           ) : (
             <View style={[styles.card, { margin: 22 }]}>
-              <Text style={styles.h2}>Camera access needed</Text>
+              <Text style={styles.h2}>{t("Camera access needed")}</Text>
               <Text style={styles.body}>
-                Allow the rear camera to take a standing photo. Photos are saved
-                in the app.
+                {t("Allow the rear camera to take a standing photo. Photos are saved in the app.")}
               </Text>
               <Button
                 label={
-                  permission.canAskAgain ? "Allow camera" : "Open Settings"
+                  t(permission.canAskAgain ? "Allow camera" : "Open Settings")
                 }
                 onPress={() =>
                   permission.canAskAgain
@@ -322,11 +321,11 @@ export function StandingFlow({
           )}
           {!!error && (
             <View style={{ marginHorizontal: 22, marginTop: 12, gap: 10 }}>
-              <Text accessibilityRole="alert" style={styles.error}>{error}</Text>
+              <Text accessibilityRole="alert" style={styles.error}>{t(error)}</Text>
               {permission?.granted && !ready && (
                 <Button
                   secondary
-                  label="Retry camera"
+                  label={t("Retry camera")}
                   onPress={() => {
                     setError("");
                     setReady(false);
@@ -337,7 +336,7 @@ export function StandingFlow({
             </View>
           )}
           <BottomAction
-            label="Take photo"
+            label={t("Take photo")}
             onPress={() => void capture()}
             disabled={!permission?.granted || !ready}
             busy={busy}
@@ -347,10 +346,9 @@ export function StandingFlow({
       {step === "capture" && photo && (
         <>
           <View style={{ padding: 22, gap: 8 }}>
-            <Text style={styles.h2}>Check the photo</Text>
+            <Text style={styles.h2}>{t("Check the photo")}</Text>
             <Text style={styles.small}>
-              The back must be clear from neck to pelvis. Check that the person
-              is standing naturally.
+              {t("The back must be clear from neck to pelvis. Check that the person is standing naturally.")}
             </Text>
           </View>
           <Image
@@ -361,14 +359,14 @@ export function StandingFlow({
           <View style={{ padding: 16, gap: 10 }}>
             <Button
               secondary
-              label="Retake"
+              label={t("Retake")}
               onPress={() => {
                 setPhoto(null);
                 setError("");
                 setStep("camera");
               }}
             />
-            <Button label="Use photo" onPress={() => setStep("mark")} />
+            <Button label={t("Use photo")} onPress={() => setStep("mark")} />
           </View>
         </>
       )}
@@ -377,20 +375,20 @@ export function StandingFlow({
           <View style={{ paddingHorizontal: 22, paddingVertical: 12, gap: 5 }}>
             <Text style={styles.eyebrow}>
               {step === "review"
-                ? "REVIEW ALL FIVE MARKS"
-                : `${selected === null ? "PLACE" : "CORRECT"} LANDMARK ${current + 1} OF 5`}
+                ? t("REVIEW ALL FIVE MARKS")
+                : t(`${selected === null ? "PLACE" : "CORRECT"} LANDMARK {{current}} OF 5`, { current: current + 1 })}
             </Text>
             <Text style={styles.h2}>
               {step === "review"
-                ? "Confirm the landmarks"
+                ? t("Confirm the landmarks")
                 : points.length === 5 && selected === null
-                  ? "All five marks placed"
-                  : landmarks[current]!.title}
+                  ? t("All five marks placed")
+                  : t(landmarks[current]!.title)}
             </Text>
             <Text style={styles.small}>
               {step === "review" || (points.length === 5 && selected === null)
-                ? "Tap any dot, then tap its corrected position. Pinch to inspect."
-                : landmarks[current]!.detail}
+                ? t("Tap any dot, then tap its corrected position. Pinch to inspect.")
+                : t(landmarks[current]!.detail)}
             </Text>
           </View>
           <PhotoMarker
@@ -403,15 +401,13 @@ export function StandingFlow({
             onPlace={place}
           />
           <Text style={[styles.small, { textAlign: "center", paddingTop: 9 }]}>
-            Pinch to zoom · drag to pan · tap to mark
+            {t("Pinch to zoom · drag to pan · tap to mark")}
           </Text>
           {error && (
             <Text
               accessibilityRole="alert"
               style={[styles.error, { paddingHorizontal: 22, paddingTop: 8 }]}
-            >
-              {error}
-            </Text>
+            >{t(error)}</Text>
           )}
           <Pressable
             accessibilityRole="button"
@@ -430,12 +426,12 @@ export function StandingFlow({
             }}
           >
             <Text style={{ color: colors.blue, fontSize: 15 }}>
-              Undo last placement
+              {t("Undo last placement")}
             </Text>
           </Pressable>
           <BottomAction
             label={
-              step === "review" ? "Confirm five landmarks" : "Review landmarks"
+              t(step === "review" ? "Confirm five landmarks" : "Review landmarks")
             }
             disabled={points.length !== 5 || selected !== null}
             busy={busy}

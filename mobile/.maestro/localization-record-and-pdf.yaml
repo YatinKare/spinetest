@@ -1,0 +1,19 @@
+appId: org.spinetest
+---
+# E2E precondition: one valid assessment and its photo already exist on-device.
+# This flow verifies a language switch leaves the saved record available and
+# that the generated PDF uses Korean after switching to Korean.
+- launchApp:
+    clearState: false
+- tapOn: "Settings"
+- assertVisible: "1 local assessment"
+- tapOn: "한국어"
+- assertVisible: "검사 1건"
+- tapOn: "분석"
+- assertVisible: "선 자세 정렬"
+- tapOn: "보고서"
+- tapOn: "보고서 만들기"
+- assertVisible: "PDF 미리보기"
+- assertVisible: "검사 보고서"
+- assertVisible: "선 자세 정렬"
+- assertVisible: "PDF 공유"

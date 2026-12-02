@@ -3,9 +3,9 @@ import * as FileSystem from "expo-file-system/legacy";
 import type { Assessment } from "../domain/assessment";
 import { reportHtml } from "../domain/report";
 
-export async function createReport(assessment: Assessment): Promise<string> {
+export async function createReport(assessment: Assessment, language: string): Promise<string> {
   const result = await Print.printToFileAsync({
-    html: reportHtml(assessment),
+    html: reportHtml(assessment, language),
     base64: false,
     width: 595,
     height: 842,

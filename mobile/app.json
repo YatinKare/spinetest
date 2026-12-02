@@ -12,6 +12,7 @@
       "supportsTablet": false,
       "bundleIdentifier": "org.spinetest",
       "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true,
         "NSCameraUsageDescription": "Take a standing back photo to mark alignment landmarks on this device.",
         "NSMotionUsageDescription": "Measure phone tilt during trunk rotation readings.",
         "ITSAppUsesNonExemptEncryption": false,
@@ -31,6 +32,10 @@
       ],
       "expo-dev-client",
       "react-native-bottom-tabs"
-    ]
+    ],
+    "locales": {
+      "en": "./locales/en.json",
+      "ko": "./locales/ko.json"
+    }
   }
 }

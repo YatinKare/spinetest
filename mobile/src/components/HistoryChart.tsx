@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Line, Polyline, Text as SvgText } from "react-native-svg";
 import { type Assessment, type Region, regionLabels, regions } from "../domain/assessment";
@@ -10,10 +11,6 @@ const seriesColors: Record<Region, string> = {
   mainThoracic: "#167D8C",
   lumbar: "#7352AA",
 };
-const sessionDate = (timestamp: number) => new Date(timestamp).toLocaleString(undefined, {
-  year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC", timeZoneName: "short",
-});
-
 export function HistoryChart({
   assessments,
   selectedId,
@@ -23,6 +20,11 @@ export function HistoryChart({
   selectedId?: string;
   onSelectAssessment?: (id: string) => void;
 }) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language.startsWith("ko") ? "ko-KR" : "en-US";
+  const sessionDate = (timestamp: number) => new Date(timestamp).toLocaleString(locale, {
+    year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC", timeZoneName: "short",
+  });
   const sessions = useMemo(() => historySessions(assessments), [assessments]);
   const axis = useMemo(() => historyAxis(sessions), [sessions]);
   const [region, setRegion] = useState<Region>("upperThoracic");
@@ -49,23 +51,23 @@ export function HistoryChart({
     setSelection(session.assessment.id);
     onSelectAssessment?.(session.assessment.id);
   };
-  const axisDate = (timestamp: number) => new Date(timestamp).toLocaleString(undefined, lastTime - firstTime < 86400000
+  const axisDate = (timestamp: number) => new Date(timestamp).toLocaleString(locale, lastTime - firstTime < 86400000
     ? { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }
     : { month: "short", day: "numeric", year: "2-digit", timeZone: "UTC" });
 
   return (
     <View style={styles.card}>
-      <Text style={styles.h2}>Trunk-rotation history</Text>
-      <Text style={styles.small}>ATR (°) · + left higher · − right higher</Text>
+      <Text style={styles.h2}>{t("Trunk-rotation history")}</Text>
+      <Text style={styles.small}>{t("ATR (°) · + left higher · − right higher")}</Text>
       {sessions.length === 0 ? (
-        <Text style={styles.body}>{assessments.length ? "No sessions with a valid date." : "Save an assessment to start your history."}</Text>
+        <Text style={styles.body}>{t(assessments.length ? "No sessions with a valid date." : "Save an assessment to start your history.")}</Text>
       ) : (
         <>
           <View style={chart.legend}>
             {regions.map((key) => (
-              <Pressable key={key} accessibilityRole="button" accessibilityLabel={`${regionLabels[key]} series`} accessibilityState={{ selected: region === key }} onPress={() => setRegion(key)} style={[chart.legendItem, region === key && { backgroundColor: colors.pale, borderColor: seriesColors[key] }]}>
+              <Pressable key={key} accessibilityRole="button" accessibilityLabel={t("{{region}} series", { region: t(regionLabels[key]) })} accessibilityState={{ selected: region === key }} onPress={() => setRegion(key)} style={[chart.legendItem, region === key && { backgroundColor: colors.pale, borderColor: seriesColors[key] }]}>
                 <View style={[chart.swatch, { backgroundColor: seriesColors[key] }]} />
-                <Text style={[chart.legendText, { color: region === key ? seriesColors[key] : colors.muted }]}>{regionLabels[key]}</Text>
+                <Text style={[chart.legendText, { color: region === key ? seriesColors[key] : colors.muted }]}>{t(regionLabels[key])}</Text>
               </Pressable>
             ))}
           </View>
@@ -75,8 +77,8 @@ export function HistoryChart({
                 onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
                 style={chart.canvas}
                 accessibilityRole="image"
-                accessibilityLabel={`Signed ATR history, ${sessions.length} sessions. ${regionLabels[region]} selected.`}
-                accessibilityHint="Tap to select a session. Previous and next buttons visit every session."
+                accessibilityLabel={t("Signed ATR history, {{count}} sessions. {{region}} selected.", { count: sessions.length, region: t(regionLabels[region]) })}
+                accessibilityHint={t("Tap to select a session. Previous and next buttons visit every session.")}
                 onPress={(event) => {
                   if (!width) return;
                   const tapX = event.nativeEvent.locationX;
@@ -123,24 +125,24 @@ export function HistoryChart({
                   </Svg>
                 )}
               </Pressable>
-              <Text style={styles.small}>{sessions.length === 1 ? "One session · no trend yet." : "Tap a point to inspect a session. Gaps mark missing readings."} Times in UTC.</Text>
+              <Text style={styles.small}>{t(sessions.length === 1 ? "One session · no trend yet." : "Tap a point to inspect a session. Gaps mark missing readings.")} {t("Times in UTC.")}</Text>
             </>
-          ) : <Text style={styles.body}>No trunk-rotation readings in saved sessions.</Text>}
+          ) : <Text style={styles.body}>{t("No trunk-rotation readings in saved sessions.")}</Text>}
           {selected && (
             <View style={chart.selection} accessibilityLiveRegion="polite">
-              <Text style={styles.small}>{sessionDate(selected.timestamp)} · {index + 1} of {sessions.length}</Text>
-              <Text style={styles.body}>{regionLabels[region]}</Text>
-              <Text style={chart.value}>{selected.values[region] === null ? "Not recorded" : signedDegrees(selected.values[region])}</Text>
-              {selected.values[region] !== null && <Text style={styles.small}>{rotationDirection(selected.values[region]) === "Level" ? "Level" : `Person’s ${rotationDirection(selected.values[region]).toLowerCase()}`}</Text>}
+              <Text style={styles.small}>{sessionDate(selected.timestamp)} · {t("{{current}} of {{total}}", { current: index + 1, total: sessions.length })}</Text>
+              <Text style={styles.body}>{t(regionLabels[region])}</Text>
+              <Text style={chart.value}>{selected.values[region] === null ? t("Not recorded") : signedDegrees(selected.values[region])}</Text>
+              {selected.values[region] !== null && <Text style={styles.small}>{rotationDirection(selected.values[region]) === "Level" ? t("Level") : t("Person’s {{side}}", { side: t(rotationDirection(selected.values[region])).toLowerCase() })}</Text>}
               <View style={styles.row}>
-                <Pressable accessibilityRole="button" accessibilityLabel="Previous assessment" accessibilityState={{ disabled: index <= 0 }} disabled={index <= 0} onPress={() => choose(index - 1)} style={[chart.navigation, index <= 0 && chart.disabled]}><Text style={chart.navigationText}>‹ Previous</Text></Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel="Next assessment" accessibilityState={{ disabled: index >= sessions.length - 1 }} disabled={index >= sessions.length - 1} onPress={() => choose(index + 1)} style={[chart.navigation, index >= sessions.length - 1 && chart.disabled]}><Text style={chart.navigationText}>Next ›</Text></Pressable>
+                <Pressable accessibilityRole="button" accessibilityLabel={t("Previous assessment")} accessibilityState={{ disabled: index <= 0 }} disabled={index <= 0} onPress={() => choose(index - 1)} style={[chart.navigation, index <= 0 && chart.disabled]}><Text style={chart.navigationText}>‹ {t("Previous")}</Text></Pressable>
+                <Pressable accessibilityRole="button" accessibilityLabel={t("Next assessment")} accessibilityState={{ disabled: index >= sessions.length - 1 }} disabled={index >= sessions.length - 1} onPress={() => choose(index + 1)} style={[chart.navigation, index >= sessions.length - 1 && chart.disabled]}><Text style={chart.navigationText}>{t("Next ›")}</Text></Pressable>
               </View>
             </View>
           )}
         </>
       )}
-      {missingDates > 0 && <Text style={styles.small}>{missingDates} {missingDates === 1 ? "session omitted: invalid date." : "sessions omitted: invalid dates."}</Text>}
+      {missingDates > 0 && <Text style={styles.small}>{missingDates} {t(missingDates === 1 ? "session omitted: invalid date." : "sessions omitted: invalid dates.")}</Text>}
     </View>
   );
 }

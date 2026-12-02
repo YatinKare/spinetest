@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Alert,
@@ -32,13 +33,14 @@ import {
 import { StandingFlow } from "./src/components/StandingFlow";
 import { RotationFlow } from "./src/components/RotationFlow";
 import { Findings, ReportScreen } from "./src/components/Results";
-<<<<<<< HEAD
+import { TwoPersonGuide } from "./src/components/TwoPersonGuide";
 import {
   NativeTabNavigation,
   type MainTab,
 } from "./src/components/NativeTabNavigation";
-import { TwoPersonGuide } from "./src/components/TwoPersonGuide";
 import { colors, styles } from "./src/theme";
+import { localeForLanguage } from "./src/i18n";
+import { loadPreferredLanguage, setPreferredLanguage } from "./src/services/language";
 
 const videos = [
   {
@@ -68,6 +70,7 @@ const videos = [
 ];
 
 function MobileApp() {
+  const { t, i18n } = useTranslation();
   const [loaded, setLoaded] = useState(false),
     [accepted, setAccepted] = useState(false),
     [checked, setChecked] = useState(false),
@@ -87,7 +90,8 @@ function MobileApp() {
   async function load() {
     setError("");
     try {
-      const [consent, data] = await Promise.all([
+      const [, consent, data] = await Promise.all([
+        loadPreferredLanguage(),
         hasAcknowledged(),
         loadAssessments(),
       ]);
@@ -144,12 +148,12 @@ function MobileApp() {
   }
   function deleteData() {
     Alert.alert(
-      "Delete all local assessments?",
-      "This removes photos, observations and cached reports from this device. Shared PDFs elsewhere are unaffected.",
+      t("Delete all local assessments?"),
+      t("This removes photos, observations and cached reports from this device. Shared PDFs elsewhere are unaffected."),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("Cancel"), style: "cancel" },
         {
-          text: "Delete",
+          text: t("Delete"),
           style: "destructive",
           onPress: () => {
             void clearLocalData()
@@ -158,7 +162,7 @@ function MobileApp() {
                 setSelectedId(null);
                 void load();
               })
-              .catch(() => Alert.alert("Could not delete", "Try again."));
+              .catch(() => Alert.alert(t("Could not delete"), t("Try again.")));
           },
         },
       ],
@@ -174,9 +178,9 @@ function MobileApp() {
       >
         {error ? (
           <>
-            <Text style={styles.error}>{error}</Text>
-            <Button label="Retry" onPress={() => void load()} />
-            <Button secondary label="Delete local data" onPress={deleteData} />
+            <Text style={styles.error}>{t(error)}</Text>
+            <Button label={t("Retry")} onPress={() => void load()} />
+            <Button secondary label={t("Delete local data")} onPress={deleteData} />
           </>
         ) : (
           <ActivityIndicator color={colors.blue} />
@@ -189,63 +193,23 @@ function MobileApp() {
         <ScrollView
           contentContainerStyle={[styles.content, { paddingTop: 28 }]}
         >
-          <Text
-            style={{
-              color: colors.navy,
-              fontSize: 26,
-              fontWeight: "700",
-              letterSpacing: -0.6,
-            }}
-          >
-            SpineTest
+          <Text style={{ color: colors.navy, fontSize: 26, fontWeight: "700", letterSpacing: -0.6 }}>
+            {t("SpineTest")}
           </Text>
+          <LanguagePicker language={i18n.language.startsWith("en") ? "en" : "ko"} onChange={setPreferredLanguage} />
+          <Text style={styles.title}>{t(helper ? "An operator guides each step" : "Before you begin")}</Text>
           {helper ? (
             <>
               <TwoPersonGuide />
-              <Text style={styles.h2}>An operator guides each step</Text>
-              <Text style={styles.body}>
-                Operator: read and explain each step, take the photo and
-                position the phone.
-              </Text>
+              <Text style={styles.h2}>{t("An operator guides each step")}</Text>
+              <Text style={styles.body}>{t("Operator: read and explain each step, take the photo and position the phone.")}</Text>
             </>
           ) : (
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "flex-start",
-                gap: 14,
-                borderRadius: 22,
-                backgroundColor: colors.pale,
-                padding: 20,
-              }}
-            >
-              <View
-                accessibilityElementsHidden
-                importantForAccessibility="no"
-                style={{
-                  width: 38,
-                  height: 38,
-                  borderRadius: 19,
-                  backgroundColor: colors.blue,
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Text
-                  style={{
-                    color: colors.white,
-                    fontSize: 24,
-                    lineHeight: 28,
-                    fontWeight: "700",
-                  }}
-                >
-                  !
-                </Text>
+            <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 14, borderRadius: 22, backgroundColor: colors.pale, padding: 20 }}>
+              <View accessibilityElementsHidden importantForAccessibility="no" style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: colors.blue, alignItems: "center", justifyContent: "center" }}>
+                <Text style={{ color: colors.white, fontSize: 24, lineHeight: 28, fontWeight: "700" }}>!</Text>
               </View>
-              <Text style={[styles.body, { flex: 1, paddingTop: 4 }]}>
-                This app does not diagnose scoliosis or replace a clinician’s
-                examination.
-              </Text>
+              <Text style={[styles.body, { flex: 1, paddingTop: 4 }]}>{t("This app does not diagnose scoliosis or replace a clinician’s examination.")}</Text>
             </View>
           )}
           {!helper && (
@@ -275,14 +239,14 @@ function MobileApp() {
                 </Text>
               </View>
               <Text style={[styles.body, { flex: 1 }]}>
-                I understand this is not a medical diagnosis.
+                {t("I understand this is not a medical diagnosis.")}
               </Text>
             </Pressable>
           )}
-          {!!error && <Text style={styles.error}>{error}</Text>}
+          {!!error && <Text style={styles.error}>{t(error)}</Text>}
         </ScrollView>
         <BottomAction
-          label="Continue"
+            label={t("Continue")}
           disabled={!helper && !checked}
           busy={busy}
           onPress={() =>
@@ -319,20 +283,10 @@ function MobileApp() {
       />
     );
   return (
-    <>
-      <NativeTabNavigation tab={tab} onChange={setTab}>
-        <View style={styles.screen}>
+    <NativeTabNavigation tab={tab} onChange={setTab}>
+    <View style={styles.screen}>
       <View style={{ paddingHorizontal: 22, paddingTop: 12, paddingBottom: 8 }}>
-        <Text
-          style={{
-            color: colors.navy,
-            fontWeight: "700",
-            fontSize: 22,
-            letterSpacing: -0.6,
-          }}
-        >
-          SpineTest
-        </Text>
+        <Text style={{ color: colors.navy, fontWeight: "700", fontSize: 22, letterSpacing: -0.6 }}>{t("SpineTest")}</Text>
       </View>
       {tab === "Home" && (
         <ScrollView contentContainerStyle={styles.content}>
@@ -340,33 +294,33 @@ function MobileApp() {
             style={[styles.card, { backgroundColor: colors.navy, padding: 24 }]}
           >
             <Text style={{ color: "#B6C9FF", fontSize: 12, fontWeight: "600" }}>
-              TWO PEOPLE
+              {t("2 PEOPLE REQUIRED")}
             </Text>
             <Text style={[styles.h2, { color: colors.white, fontSize: 26 }]}>
-              Standing photo
+              {t("Start with a standing photo")}
             </Text>
             <Text style={[styles.body, { color: "#D5DFF6" }]}>
-              Take a back photo, mark five landmarks, then record trunk rotation.
+              {t("An operator guides the photo, marks five landmarks and records trunk rotation.")}
             </Text>
             <Button
-              label="Start assessment"
+              label={t("New assessment")}
               onPress={() => setFlow("standing")}
             />
           </View>
           {!!selected && (
             <View style={styles.card}>
-              <Text style={styles.h2}>Latest assessment</Text>
+              <Text style={styles.h2}>{t("Latest assessment")}</Text>
               <Text style={styles.small}>
-                {new Date(assessments[0]!.createdAt).toLocaleString()}
+                {new Date(assessments[0]!.createdAt).toLocaleString(localeForLanguage(i18n.language))}
               </Text>
               <Text style={styles.body}>
                 {isComplete(assessments[0]!)
-                  ? "Photo and trunk rotation recorded"
-                  : "Photo recorded · add trunk rotation"}
+                  ? t("Photo and trunk rotation recorded")
+                  : t("Photo recorded · add trunk rotation")}
               </Text>
               <Button
                 secondary
-                label="View observations"
+                label={t("View observations")}
                 onPress={() => {
                   setSelectedId(assessments[0]!.id);
                   setTab("Analysis");
@@ -376,7 +330,7 @@ function MobileApp() {
           )}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Browse movement videos"
+            accessibilityLabel={t("Browse movement videos")}
             onPress={() => setLibrary(true)}
             style={[
               styles.card,
@@ -389,7 +343,7 @@ function MobileApp() {
           >
             <Text style={{ fontSize: 32, color: colors.blue }}>▶</Text>
             <View style={{ flex: 1, gap: 5 }}>
-              <Text style={styles.h2}>Browse movement videos</Text>
+              <Text style={styles.h2}>{t("Browse movement videos")}</Text>
             </View>
           </Pressable>
         </ScrollView>
@@ -422,7 +376,7 @@ function MobileApp() {
                     }}
                   >
                     <Text style={{ color: colors.blue }}>
-                      {new Date(a.createdAt).toLocaleDateString()} ·{" "}
+                      {new Date(a.createdAt).toLocaleDateString(localeForLanguage(i18n.language))} ·{" "}
                       {assessments.length - i}
                     </Text>
                   </Pressable>
@@ -440,110 +394,60 @@ function MobileApp() {
           </View>
         ) : (
           <View style={[styles.card, { margin: 22, paddingVertical: 30 }]}>
-            <Text style={styles.h2}>No observations yet</Text>
-            <Button
-              label="Start assessment"
-              onPress={() => setFlow("standing")}
-            />
+            <Text style={styles.h2}>{t("No observations yet")}</Text>
+            <Button label={t("Start assessment")} onPress={() => setFlow("standing")} />
           </View>
         ))}
-      {tab === "Report" && (
+      {tab === "Report" && assessments.length === 0 && (
+        <View style={[styles.card, { margin: 22, paddingVertical: 30 }]}>
+          <Text style={styles.h2}>{t("No report yet")}</Text>
+          <Button label={t("Start assessment")} onPress={() => setFlow("standing")} />
+        </View>
+      )}
+      {tab === "Report" && assessments.length > 0 && (
         <View style={{ flex: 1 }}>
-          {assessments.length === 0 ? (
-            <View style={[styles.card, { margin: 22, paddingVertical: 30 }]}>
-              <Text style={styles.h2}>No report yet</Text>
-              <Button
-                label="Start assessment"
-                onPress={() => setFlow("standing")}
-              />
-            </View>
-          ) : (
-            <>
-              {assessments.length > 1 && (
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  style={{ flexGrow: 0 }}
-                  contentContainerStyle={{
-                    paddingHorizontal: 22,
-                    paddingVertical: 8,
-                    gap: 8,
-                  }}
-                >
-                  {assessments.map((item) => (
-                    <Pressable
-                      key={item.id}
-                      accessibilityRole="button"
-                      accessibilityState={{
-                        selected: selected?.id === item.id,
-                      }}
-                      onPress={() => {
-                        setSelectedId(item.id);
-                        setReportRequest(0);
-                      }}
-                      style={{
-                        padding: 12,
-                        borderRadius: 14,
-                        backgroundColor:
-                          selected?.id === item.id ? colors.pale : colors.white,
-                      }}
-                    >
-                      <Text style={{ color: colors.blue }}>
-                        {new Date(item.createdAt).toLocaleString(undefined, {
-                          month: "short",
-                          day: "numeric",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </ScrollView>
-              )}
-              <ReportScreen
-                key={selected?.id ?? "empty"}
-                assessment={selected}
-                requestId={reportRequest}
-                onRequestHandled={() => setReportRequest(0)}
-              />
-            </>
-          )}
+          {assessments.length > 1 && <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 22, paddingVertical: 8, gap: 8 }}>
+            {assessments.map((item) => <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: selected?.id === item.id }} onPress={() => { setSelectedId(item.id); setReportRequest(0); }} style={{ padding: 12, borderRadius: 14, backgroundColor: selected?.id === item.id ? colors.pale : colors.white }}>
+              <Text style={{ color: colors.blue }}>{new Date(item.createdAt).toLocaleString(localeForLanguage(i18n.language), { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</Text>
+            </Pressable>)}
+          </ScrollView>}
+          <ReportScreen key={selected?.id ?? "empty"} assessment={selected} requestId={reportRequest} onRequestHandled={() => setReportRequest(0)} />
         </View>
       )}
       {tab === "Settings" && (
         <ScrollView contentContainerStyle={styles.content}>
-          <Text style={styles.title}>Settings</Text>
+          <Text style={styles.title}>{t("Settings")}</Text>
           <View style={styles.card}>
-            <Text style={styles.h2}>On this device</Text>
+            <Text style={styles.h2}>{t("Language")}</Text>
+            <LanguagePicker language={i18n.language.startsWith("en") ? "en" : "ko"} onChange={setPreferredLanguage} />
+          </View>
+          <View style={styles.card}>
+            <Text style={styles.h2}>{t("On this device")}</Text>
             <Text style={styles.body}>
-              {assessments.length} local assessment
-              {assessments.length === 1 ? "" : "s"}
+              {t(assessments.length === 1 ? "{{count}} local assessment" : "{{count}} local assessments", { count: assessments.length })}
             </Text>
             <Text style={styles.small}>
-              Photos and observations stay on this device. Reports leave it only when you share them. No account or app sync; device backups may include saved data.
+              {t("Photos and observations stay on this device. Reports leave it only when you share them.")} {" "}
+              {t("No account or app sync. Device backups may include saved data.")}
             </Text>
             <Button
               secondary
-              label="Delete local assessments"
+              label={t("Delete local assessments")}
               onPress={deleteData}
               disabled={!assessments.length}
             />
           </View>
           <View style={styles.card}>
-            <Text style={styles.h2}>Before you start</Text>
+            <Text style={styles.h2}>{t("Before you start")}</Text>
             <Text style={styles.body}>
-              Use a second person as the operator. Instructions appear before
-              every assessment.
+              {t("Use a second person as the operator. Instructions appear before every assessment.")}
             </Text>
             <Text style={styles.small}>
-              These observations do not diagnose scoliosis. Discuss symptoms or
-              concerns with a qualified clinician.
+              {t("These observations do not diagnose scoliosis. Discuss symptoms or concerns with a qualified clinician.")}
             </Text>
           </View>
         </ScrollView>
       )}
-        </View>
-      </NativeTabNavigation>
       <Modal
         visible={library}
         animationType="slide"
@@ -552,25 +456,25 @@ function MobileApp() {
       >
         <View style={[styles.screen, { paddingTop: 20 }]}>
           <Header
-            title="Video library"
+            title={t("Video library")}
             onBack={() => setLibrary(false)}
-            backLabel="Done"
+            backLabel={t("Done")}
           />
           <ScrollView contentContainerStyle={styles.content}>
-            <Text style={styles.title}>Movement videos</Text>
+            <Text style={styles.title}>{t("Movement videos")}</Text>
             <Text style={styles.small}>
-              Ask your clinician which movements are suitable for you.
+              {t("Ask your clinician which movements are suitable for you.")}
             </Text>
             {videos.map((video, i) => (
               <Pressable
                 key={video.id}
                 accessibilityRole="link"
-                accessibilityLabel={`Play ${video.title} on YouTube`}
+                accessibilityLabel={t("Play {{title}} on YouTube", { title: t(video.title) })}
                 onPress={() => {
                   void Linking.openURL(
                     `https://www.youtube.com/watch?v=${video.id}`,
                   ).catch(() =>
-                    Alert.alert("Could not open video", "Try again."),
+                    Alert.alert(t("Could not open video"), t("Try again.")),
                   );
                 }}
                 style={[
@@ -594,13 +498,69 @@ function MobileApp() {
                   </Text>
                   <Text style={{ color: video.accent, fontSize: 32 }}>▶</Text>
                 </View>
-                <Text style={styles.h2}>{video.title}</Text>
+                <Text style={styles.h2}>{t(video.title)}</Text>
               </Pressable>
             ))}
           </ScrollView>
         </View>
       </Modal>
-    </>
+    </View>
+    </NativeTabNavigation>
+  );
+}
+
+function LanguagePicker({
+  language,
+  onChange,
+}: {
+  language: "ko" | "en";
+  onChange: (language: "ko" | "en") => Promise<void>;
+}) {
+  const { t } = useTranslation();
+  const [pending, setPending] = useState(false);
+  async function chooseLanguage(value: "ko" | "en") {
+    if (pending || value === language) return;
+    setPending(true);
+    try {
+      await onChange(value);
+    } catch {
+      Alert.alert(t("Could not save language"), t("Try again."));
+    } finally {
+      setPending(false);
+    }
+  }
+  return (
+    <View
+      accessibilityRole="radiogroup"
+      accessibilityLabel={language === "ko" ? "언어 선택" : "Choose language"}
+      style={{ flexDirection: "row", alignSelf: "flex-start", gap: 6, marginVertical: 10 }}
+    >
+      {(["ko", "en"] as const).map((value) => (
+        <Pressable
+          key={value}
+          accessibilityRole="radio"
+          accessibilityLabel={value === "ko" ? "한국어" : "English"}
+          accessibilityState={{ checked: language === value, disabled: pending }}
+          disabled={pending}
+          onPress={() => void chooseLanguage(value)}
+          style={{
+            minHeight: 44,
+            minWidth: 74,
+            paddingHorizontal: 14,
+            justifyContent: "center",
+            alignItems: "center",
+            borderRadius: 15,
+            borderWidth: 1,
+            borderColor: language === value ? colors.blue : colors.line,
+            backgroundColor: language === value ? colors.pale : colors.white,
+          }}
+        >
+          <Text style={{ color: language === value ? colors.blue : colors.muted, fontWeight: "700" }}>
+            {value === "ko" ? "한국어" : "English"}
+          </Text>
+        </Pressable>
+      ))}
+    </View>
   );
 }
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Alert, Modal, ScrollView, Text, View } from "react-native";
 import { WebView } from "react-native-webview";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -13,6 +14,7 @@ import {
 import { createReport } from "../services/report";
 import { formatPercent } from "../domain/report";
 import { colors, styles } from "../theme";
+import { localeForLanguage } from "../i18n";
 import { AlignmentPlot } from "./AlignmentPlot";
 import { SpineView } from "./SpineView";
 import { HistoryChart } from "./HistoryChart";
@@ -35,64 +37,66 @@ export function Findings({
   onVideos?: () => void;
   onClose?: () => void;
 }) {
+  const { t, i18n } = useTranslation();
   const complete = isComplete(assessment);
   const hasRotation = regions.some((region) => !!assessment.rotation[region]);
   return (
     <View style={styles.screen}>
       {onClose && (
-        <Header title={complete ? "Analysis" : "Photo findings"} onBack={onClose} backLabel="Home" />
+        <Header title={t(complete ? "Analysis" : "Photo findings")} onBack={onClose} backLabel={t("Home")} />
       )}
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.eyebrow}>
-          {new Date(assessment.createdAt).toLocaleDateString(undefined, {
+          {new Date(assessment.createdAt).toLocaleDateString(localeForLanguage(i18n.language), {
             month: "short", day: "numeric", year: "numeric",
           })}
         </Text>
-        <Text style={styles.title}>{complete ? "Analysis" : "Standing alignment"}</Text>
+        <Text style={styles.title}>{t(complete ? "Analysis" : "Standing alignment")}</Text>
         <AlignmentPlot assessment={assessment} />
         {hasRotation && <SpineView assessment={assessment} />}
         <View style={styles.card}>
-          <Text style={styles.h2}>Trunk rotation</Text>
+          <Text style={styles.h2}>{t("Trunk rotation")}</Text>
           {regions.map((region) => {
             const reading = assessment.rotation[region];
             return (
               <View key={region} style={styles.row}>
-                <Text style={styles.body}>{regionLabels[region]}</Text>
+                <Text style={styles.body}>{t(regionLabels[region])}</Text>
                 <View style={{ alignItems: "flex-end" }}>
                   <Text style={{ color: colors.blue, fontWeight: "700" }}>
-                    {reading ? `${Math.abs(reading.degrees).toFixed(1)}°` : "Not recorded"}
+                    {reading ? `${Math.abs(reading.degrees).toFixed(1)}°` : t("Not recorded")}
                   </Text>
                   {reading && <Text style={styles.small}>
-                    {Math.abs(reading.degrees) < 0.05 ? "Level" : reading.degrees > 0 ? "Left side higher" : "Right side higher"}
+                    {t(Math.abs(reading.degrees) < 0.05 ? "Level" : reading.degrees > 0 ? "Left side higher" : "Right side higher")}
                   </Text>}
                 </View>
               </View>
             );
           })}
-          {!complete && <Text style={styles.small}>Add trunk rotation to complete this assessment.</Text>}
+          {!complete && <Text style={styles.small}>{t("Add trunk rotation to complete this assessment.")}</Text>}
         </View>
         {(hasRotation || assessments.some((item) => regions.some((region) => !!item.rotation[region]))) && (
           <HistoryChart assessments={assessments} selectedId={assessment.id} onSelectAssessment={onSelectAssessment} />
         )}
         <View style={styles.card}>
-          <Text style={styles.h2}>Photo measurements</Text>
-          <Text style={styles.small}>% of neck-to-lower-back length</Text>
+          <Text style={styles.h2}>{t("Photo measurements")}</Text>
+          <Text style={styles.small}>{t("% of neck-to-lower-back length")}</Text>
           {(Object.keys(metricLabels) as (keyof typeof metricLabels)[]).map((key) => (
             <View key={key} style={[styles.row, { paddingVertical: 10, borderTopWidth: 1, borderColor: colors.line }]}>
-              <Text style={[styles.body, { flex: 1 }]}>{metricLabels[key]}</Text>
+              <Text style={[styles.body, { flex: 1 }]}>{t(metricLabels[key])}</Text>
               <Text style={[styles.h2, { fontSize: 18 }]}>{formatPercent(assessment.photo.metrics[key], key === "lowerBackOffset" || key === "scapulaHeightGap")}</Text>
             </View>
           ))}
-          <Text style={styles.small}>+ horizontal: right. + height gap: left mark higher.</Text>
+          <Text style={styles.small}>{t("+ horizontal: right. + height gap: left mark higher.")}</Text>
         </View>
-        {!complete && <Button secondary label="Create photo report" onPress={onReport} />}
-        {onVideos && <Button secondary label="Exercise videos" onPress={onVideos} />}
+        {!complete && <Button secondary label={t("Create photo report")} onPress={onReport} />}
+        {onVideos && <Button secondary label={t("Exercise videos")} onPress={onVideos} />}
       </ScrollView>
-      <BottomAction label={complete ? "Create report" : "Continue to trunk rotation"} onPress={complete ? onReport : onRotation} />
+      <BottomAction label={t(complete ? "Create report" : "Continue to trunk rotation")} onPress={complete ? onReport : onRotation} />
     </View>
   );
 }
 export function ReportScreen({ assessment, requestId = 0, onRequestHandled }: { assessment?: Assessment; requestId?: number; onRequestHandled?: () => void }) {
+  const { t, i18n } = useTranslation();
   const [uri, setUri] = useState<string | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
@@ -109,8 +113,8 @@ export function ReportScreen({ assessment, requestId = 0, onRequestHandled }: { 
   if (!assessment)
     return (
       <Empty
-        title="No report yet"
-        detail="Take a standing photo to create a report from your observations."
+      title={t("No report yet")}
+      detail={t("Take a standing photo to create a report from your observations.")}
       />
     );
   async function generate() {
@@ -119,7 +123,7 @@ export function ReportScreen({ assessment, requestId = 0, onRequestHandled }: { 
     setError("");
     setPreviewError(false);
     try {
-      setUri(await createReport(assessment));
+      setUri(await createReport(assessment, i18n.language));
     } catch {
       setError("The PDF could not be created. Try again.");
     } finally {
@@ -131,43 +135,40 @@ export function ReportScreen({ assessment, requestId = 0, onRequestHandled }: { 
     try {
       if (!(await Sharing.isAvailableAsync())) {
         Alert.alert(
-          "Sharing unavailable",
-          "Native sharing is unavailable on this device.",
+          t("Sharing unavailable"),
+          t("Native sharing is unavailable on this device."),
         );
         return;
       }
       await Sharing.shareAsync(uri, {
         mimeType: "application/pdf",
         UTI: "com.adobe.pdf",
-        dialogTitle: "Share assessment report",
+        dialogTitle: t("Share assessment report"),
       });
     } catch {
-      Alert.alert("Could not share", "Try sharing the report again.");
+      Alert.alert(t("Could not share"), t("Try sharing the report again."));
     }
   }
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.eyebrow}>DOCUMENTS</Text>
-        <Text style={styles.title}>Report</Text>
-        <Text style={styles.subtitle}>Create a PDF to review or share.</Text>
+        <Text style={styles.eyebrow}>{t("DOCUMENTS")}</Text>
+        <Text style={styles.title}>{t("Report")}</Text>
+        <Text style={styles.subtitle}>{t("Create a PDF to review or share.")}</Text>
         <View style={[styles.card, { borderRadius: 7, padding: 27, gap: 20 }]}>
           <Text style={styles.eyebrow}>SpineTest</Text>
-          <Text style={styles.h2}>Assessment report</Text>
+          <Text style={styles.h2}>{t("Assessment report")}</Text>
           <Text style={styles.small}>
-            {new Date(assessment.createdAt).toLocaleString()}
+            {new Date(assessment.createdAt).toLocaleString(localeForLanguage(i18n.language))}
           </Text>
           <View
             style={{ height: 3, backgroundColor: colors.blue, width: 45 }}
           />
-          <Text style={styles.body}>Standing alignment observations</Text>
+          <Text style={styles.body}>{t("Standing alignment observations")}</Text>
+          <Text style={styles.small}>{t("Five marked landmarks · six descriptive photo measurements")}</Text>
+          <Text style={styles.body}>{t("Trunk rotation")}</Text>
           <Text style={styles.small}>
-            Five marked landmarks · six descriptive photo measurements
-          </Text>
-          <Text style={styles.body}>Trunk rotation</Text>
-          <Text style={styles.small}>
-            {regions.filter((r) => assessment.rotation[r]).length} of 3 regions
-            recorded
+            {t("{{count}} of 3 regions recorded", { count: regions.filter((r) => assessment.rotation[r]).length })}
           </Text>
           <Text
             style={[
@@ -175,23 +176,20 @@ export function ReportScreen({ assessment, requestId = 0, onRequestHandled }: { 
               { borderTopWidth: 1, borderColor: colors.line, paddingTop: 16 },
             ]}
           >
-            Observations only. No diagnosis or Cobb angle estimate.
+            {t("Observations only. No diagnosis or Cobb angle estimate.")}
           </Text>
         </View>
         {!isComplete(assessment) && (
           <Text style={styles.small}>
-            You can create a photo-only report now. Unrecorded trunk-rotation
-            regions will be labeled “Not recorded”.
+            {t("You can create a photo-only report now. Unrecorded trunk-rotation regions will be labeled “Not recorded”.")}
           </Text>
         )}
         {error && (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {error}
-          </Text>
+          <Text accessibilityRole="alert" style={styles.error}>{t(error)}</Text>
         )}
       </ScrollView>
       <BottomAction
-        label="Create report"
+        label={t("Create report")}
         onPress={() => void generate()}
         busy={busy}
       />
@@ -206,9 +204,9 @@ export function ReportScreen({ assessment, requestId = 0, onRequestHandled }: { 
           style={[styles.screen, { paddingTop: 20 }]}
         >
           <Header
-            title="PDF preview"
+            title={t("PDF preview")}
             onBack={() => setUri(null)}
-            backLabel="Done"
+            backLabel={t("Done")}
           />
           {uri && !previewError ? (
             <WebView
@@ -223,11 +221,11 @@ export function ReportScreen({ assessment, requestId = 0, onRequestHandled }: { 
             />
           ) : (
             <Empty
-              title="Preview unavailable"
-              detail="The PDF was created. You can still open it through the share sheet."
+              title={t("Preview unavailable")}
+              detail={t("The PDF was created. You can still open it through the share sheet.")}
             />
           )}
-          <BottomAction label="Share PDF" onPress={() => void share()} />
+          <BottomAction label={t("Share PDF")} onPress={() => void share()} />
         </SafeAreaView>
       </Modal>
     </View>

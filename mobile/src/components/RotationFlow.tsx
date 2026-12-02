@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AppState, Linking, ScrollView, Text, View } from "react-native";
 import { DeviceMotion } from "expo-sensors";
 import * as Haptics from "expo-haptics";
@@ -38,6 +39,7 @@ export function RotationFlow({
   onSave: (reading: RotationReading) => Promise<void>;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const firstMissing = regions.findIndex((r) => !assessment.rotation[r]);
   const [phase, setPhase] = useState<Phase>("intro"),
     phaseRef = useRef<Phase>("intro");
@@ -241,56 +243,50 @@ export function RotationFlow({
   const region = regions[regionIndex]!;
   return (
     <View style={styles.screen}>
-      <Header title="Trunk rotation" onBack={onClose} backLabel="Done" />
+      <Header title={t("Trunk rotation")} onBack={onClose} backLabel={t("Done")} />
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.eyebrow}>TRUNK ROTATION</Text>
+        <Text style={styles.eyebrow}>{t("TRUNK ROTATION")}</Text>
         <Text style={styles.title}>
           {phase === "intro"
-            ? "2 people required"
+            ? t("2 people required")
             : phase === "calibration"
-              ? "Calibrate on a level surface"
+              ? t("Calibrate on a level surface")
               : phase === "done"
-                ? "Three regions recorded"
-                : regionLabels[region]}
+                ? t("Three regions recorded")
+                : t(regionLabels[region])}
         </Text>
         {phase === "intro" && (
           <>
             <Text style={styles.subtitle}>
-              Operator: read these steps and explain them to the person.
+              {t("Operator: read these steps and explain them to the person.")}
             </Text>
             <View style={styles.card}>
               <ForwardBendGuide animated />
               <Text style={styles.body}>
-                Feet together, knees straight, hands together. Bend forward
-                comfortably. Stop if painful or unsteady.
+                {t("Feet together, knees straight, hands together. Bend forward comfortably. Stop if painful or unsteady.")}
               </Text>
             </View>
             <View style={styles.card}>
-              <Text style={styles.h2}>Phone placement</Text>
+              <Text style={styles.h2}>{t("Phone placement")}</Text>
               <Text style={styles.body}>
-                Remove the case. Screen up, long edge across the back, phone
-                top toward the person’s left. Keep this orientation.
+                {t("Remove the case. Screen up, long edge across the back, phone top toward the person’s left. Keep this orientation.")}
               </Text>
               <Text style={styles.body}>
-                Rest lightly without pressing. Hold still for 2 seconds.
-                A vibration confirms each automatic reading.
+                {t("Rest lightly without pressing. Hold still for 2 seconds. A vibration confirms each automatic reading.")}
               </Text>
             </View>
             <Text style={styles.small}>
-              Phone tilt depends on placement. It is an observation, not a
-              clinical scoliosis diagnosis.
+              {t("Phone tilt depends on placement. It is an observation, not a clinical scoliosis diagnosis.")}
             </Text>
           </>
         )}
         {phase === "calibration" && (
           <>
             <Text style={styles.subtitle}>
-              Place the phone screen-up on a known level surface. Do not touch
-              it while the progress fills.
+              {t("Place the phone screen-up on a known level surface. Do not touch it while the progress fills.")}
             </Text>
             <Text style={styles.small}>
-              Calibration records automatically. Then lift and reposition the
-              phone on the back.
+              {t("Calibration records automatically. Then lift and reposition the phone on the back.")}
             </Text>
           </>
         )}
@@ -298,24 +294,23 @@ export function RotationFlow({
           <>
             <ForwardBendGuide region={region} />
             <View style={styles.card}>
-              <Text style={styles.h2}>Lift, then reposition</Text>
+              <Text style={styles.h2}>{t("Lift, then reposition")}</Text>
               <Text style={styles.body}>
-                Lift and tilt the phone away from its last position, then move
-                to the {regionLabels[region].toLowerCase()} region.
+                {t("Lift and tilt the phone away from its last position, then move to the {{region}} region.", { region: t(regionLabels[region]).toLowerCase() })}
               </Text>
               <Text style={styles.body}>
                 {region === "upperThoracic"
-                  ? "Place across the upper back, below the base of the neck."
+                  ? t("Place across the upper back, below the base of the neck.")
                   : region === "mainThoracic"
-                    ? "Move down to the middle of the rib cage."
-                    : "Move below the rib cage, above the pelvis."}
+                    ? t("Move down to the middle of the rib cage.")
+                    : t("Move below the rib cage, above the pelvis.")}
               </Text>
               <Text style={styles.small}>
-                Recording starts automatically after repositioning. No tap needed.
+                {t("Recording starts automatically after repositioning. No tap needed.")}
               </Text>
             </View>
             <Text style={styles.small}>
-              Screen up · long edge across back · phone top toward person’s left
+              {t("Screen up · long edge across back · phone top toward person’s left")}
             </Text>
           </>
         )}
@@ -334,7 +329,7 @@ export function RotationFlow({
             >
               {angle === null ? "—" : `${angle.toFixed(1)}°`}
             </Text>
-            <Text style={styles.body}>{busy ? "Recording…" : sensorHint}</Text>
+            <Text style={styles.body}>{t(busy ? "Recording…" : sensorHint)}</Text>
             <View
               accessibilityRole="progressbar"
               accessibilityValue={{
@@ -360,30 +355,29 @@ export function RotationFlow({
               />
             </View>
             <Text style={styles.small}>
-              {Math.round(progress * 100)}% steady
+              {t("{{progress}}% steady", { progress: Math.round(progress * 100) })}
             </Text>
           </View>
         )}
         {phase === "done" && (
           <Text style={styles.subtitle}>
-            Standing alignment and trunk rotation are now recorded separately.
-            Review the observations or create a report.
+            {t("Standing alignment and trunk rotation are now recorded separately. Review the observations or create a report.")}
           </Text>
         )}
       </ScrollView>
       {!!error && (
         <View style={{ paddingHorizontal: 22, paddingBottom: 8, gap: 10 }}>
-          <Text accessibilityRole="alert" style={styles.error}>{error}</Text>
+          <Text accessibilityRole="alert" style={styles.error}>{t(error)}</Text>
           {permissionDenied && (
             <Button
               secondary
-              label="Open Settings"
+              label={t("Open Settings")}
               onPress={() => void Linking.openSettings()}
             />
           )}
           {pendingReading.current && (
             <Button
-              label="Retry saving reading"
+              label={t("Retry saving reading")}
               busy={busy}
               onPress={() => {
                 if (pendingReading.current)
@@ -395,19 +389,19 @@ export function RotationFlow({
       )}
       {phase === "intro" && (
         <BottomAction
-          label="Begin calibration"
+          label={t("Begin calibration")}
           onPress={() => void start()}
           busy={busy}
         />
       )}
       {phase === "done" && (
-        <BottomAction label="Review assessment" onPress={onClose} />
+        <BottomAction label={t("Review assessment")} onPress={onClose} />
       )}
       {sensorStarted && phase === "reading" && (
         <Text
           style={[styles.small, { textAlign: "center", paddingBottom: 12 }]}
         >
-          No capture button needed
+          {t("No capture button needed")}
         </Text>
       )}
     </View>
