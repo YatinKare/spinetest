@@ -1,0 +1,49 @@
+appId: ${APP_ID}
+name: Onboarding, operator role, and assessment entry points
+tags:
+  - onboarding
+  - home
+---
+- launchApp:
+    clearState: true
+- takeScreenshot: onboarding-before-acknowledgment
+- assertVisible: "This app does not diagnose scoliosis or replace a clinician’s examination."
+- assertNotVisible: "Before you begin"
+- assertVisible:
+    text: Continue
+    enabled: false
+- tapOn: "I understand this is not a medical diagnosis."
+- assertVisible:
+    text: Continue
+    enabled: true
+- tapOn: Continue
+- assertVisible: "Two people: one person being assessed and an operator holding the phone"
+- assertVisible: "An operator guides each step"
+- takeScreenshot: onboarding-after-operator-role
+- tapOn: Continue
+- assertVisible: "Standing photo"
+- assertVisible: "Start assessment"
+- takeScreenshot: home-after-onboarding
+- tapOn: Start assessment
+- assertVisible: "2 people required"
+- tapOn: Close
+- tapOn: "Keep assessing"
+- assertVisible: "Start assessment"
+- tapOn: Analysis
+- assertVisible: "No observations yet"
+- tapOn: Start assessment
+- assertVisible: "2 people required"
+- tapOn: Close
+- tapOn: "Keep assessing"
+- assertVisible: "No observations yet"
+- tapOn: Report
+- assertVisible: "No report yet"
+- tapOn: Start assessment
+- assertVisible: "2 people required"
+- tapOn: Close
+- tapOn: "Keep assessing"
+- assertVisible: "No report yet"
+- tapOn: Settings
+- assertVisible: "On this device"
+- assertVisible: "Photos and observations stay on this device. Reports leave it only when you share them. No account or app sync; device backups may include saved data."
+- takeScreenshot: settings-local-data-copy
