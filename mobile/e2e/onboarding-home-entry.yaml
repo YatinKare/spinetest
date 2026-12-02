@@ -28,22 +28,25 @@ tags:
 - takeScreenshot: home-after-onboarding
 - tapOn: Start assessment
 - assertVisible: "2 people required"
-- tapOn: Close
+- tapOn: ".*Close"
 - tapOn: "Keep assessing"
+- assertVisible: "2 people required"
+- tapOn: ".*Close"
+- tapOn: Leave
 - assertVisible: "Start assessment"
 - tapOn: Analysis
 - assertVisible: "No observations yet"
 - tapOn: Start assessment
 - assertVisible: "2 people required"
-- tapOn: Close
-- tapOn: "Keep assessing"
+- tapOn: ".*Close"
+- tapOn: Leave
 - assertVisible: "No observations yet"
 - tapOn: Report
 - assertVisible: "No report yet"
 - tapOn: Start assessment
 - assertVisible: "2 people required"
-- tapOn: Close
-- tapOn: "Keep assessing"
+- tapOn: ".*Close"
+- tapOn: Leave
 - assertVisible: "No report yet"
 - tapOn: Settings
 - assertVisible: "On this device"
