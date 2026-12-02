@@ -1,6 +1,8 @@
 appId: ${APP_ID}
 name: Onboarding, operator role, and assessment entry points
+# Run on iOS simulator only. Maestro 2.11 does not support physical iOS devices.
 tags:
+  - ios-simulator-only
   - onboarding
   - home
 ---
