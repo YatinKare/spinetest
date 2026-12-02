@@ -161,7 +161,6 @@ const ko: Record<string, string> = {
 };
 
 void i18n.use(initReactI18next).init({
-  compatibilityJSON: "v4",
   resources: { en: { translation: en }, ko: { translation: ko } },
   lng: "ko",
   fallbackLng: "en",

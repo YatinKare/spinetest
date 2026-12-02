@@ -5,7 +5,9 @@ appId: org.spinetest
 # that the generated PDF uses Korean after switching to Korean.
 - launchApp:
     clearState: false
-- tapOn: "Settings"
+- tapOn:
+    id: tab-settings
+- tapOn: "English"
 - assertVisible: "1 local assessment"
 - tapOn: "한국어"
 - assertVisible: "검사 1건"
