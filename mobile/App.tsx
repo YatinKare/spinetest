@@ -204,8 +204,8 @@ function MobileApp() {
               <TwoPersonGuide />
               <Text style={styles.h2}>An operator guides each step</Text>
               <Text style={styles.body}>
-                The operator reads the prompts, explains each step, takes the
-                photos and positions the phone for the rotation check.
+                Operator: read and explain each step, take the photo and
+                position the phone.
               </Text>
             </>
           ) : (
@@ -243,8 +243,8 @@ function MobileApp() {
                 </Text>
               </View>
               <Text style={[styles.body, { flex: 1, paddingTop: 4 }]}>
-                This app records posture observations. It does not diagnose
-                scoliosis or replace a clinician’s examination.
+                This app does not diagnose scoliosis or replace a clinician’s
+                examination.
               </Text>
             </View>
           )}
@@ -343,14 +343,13 @@ function MobileApp() {
               TWO PEOPLE
             </Text>
             <Text style={[styles.h2, { color: colors.white, fontSize: 26 }]}>
-              Start an assessment
+              Standing photo
             </Text>
             <Text style={[styles.body, { color: "#D5DFF6" }]}>
-              One person stands for the photos. The operator takes them, marks
-              landmarks and guides the rotation check.
+              Take a back photo, mark five landmarks, then record trunk rotation.
             </Text>
             <Button
-              label="Start standing assessment"
+              label="Start assessment"
               onPress={() => setFlow("standing")}
             />
           </View>
@@ -442,9 +441,8 @@ function MobileApp() {
         ) : (
           <View style={[styles.card, { margin: 22, paddingVertical: 30 }]}>
             <Text style={styles.h2}>No observations yet</Text>
-            <Text style={styles.subtitle}>Start with a standing photo.</Text>
             <Button
-              label="Start standing assessment"
+              label="Start assessment"
               onPress={() => setFlow("standing")}
             />
           </View>
@@ -454,11 +452,8 @@ function MobileApp() {
           {assessments.length === 0 ? (
             <View style={[styles.card, { margin: 22, paddingVertical: 30 }]}>
               <Text style={styles.h2}>No report yet</Text>
-              <Text style={styles.subtitle}>
-                Start an assessment to create a report.
-              </Text>
               <Button
-                label="Start standing assessment"
+                label="Start assessment"
                 onPress={() => setFlow("standing")}
               />
             </View>
