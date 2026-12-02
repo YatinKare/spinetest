@@ -13,7 +13,7 @@ export async function createReport(assessment: Assessment): Promise<string> {
   if (!FileSystem.cacheDirectory) return result.uri;
   const dir = `${FileSystem.cacheDirectory}reports/`;
   await FileSystem.makeDirectoryAsync(dir, { intermediates: true });
-  const uri = `${dir}SpineCare-${assessment.id}-${Date.now()}.pdf`;
+  const uri = `${dir}SpineTest-${assessment.id}-${Date.now()}.pdf`;
   await FileSystem.moveAsync({ from: result.uri, to: uri });
   return uri;
 }

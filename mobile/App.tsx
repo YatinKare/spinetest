@@ -193,7 +193,7 @@ function MobileApp() {
         <ScrollView
           contentContainerStyle={[styles.content, { paddingTop: 40 }]}
         >
-          <Text style={styles.eyebrow}>SPINECARE BIOLAB</Text>
+          <Text style={styles.eyebrow}>SpineTest</Text>
           <View style={{ paddingVertical: 20 }}>
             <Anatomy height={260} />
           </View>
@@ -203,7 +203,7 @@ function MobileApp() {
           <Text style={styles.subtitle}>
             {helper
               ? "One person is assessed. A second person operates the camera, marks landmarks and positions the phone for trunk rotation."
-              : "SpineCare records posture observations. It does not diagnose scoliosis or replace a doctor’s examination."}
+              : "SpineTest records posture observations. It does not diagnose scoliosis or replace a doctor’s examination."}
           </Text>
           {!helper && (
             <Pressable
@@ -286,7 +286,7 @@ function MobileApp() {
             letterSpacing: -0.5,
           }}
         >
-          SpineCare <Text style={{ color: colors.blue }}>BioLab</Text>
+          SpineTest
         </Text>
       </View>
       {tab === "Home" && (

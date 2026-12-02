@@ -152,7 +152,7 @@ export function ReportScreen({ assessment, requestId = 0, onRequestHandled }: { 
         <Text style={styles.title}>Report</Text>
         <Text style={styles.subtitle}>Create a PDF to review or share.</Text>
         <View style={[styles.card, { borderRadius: 7, padding: 27, gap: 20 }]}>
-          <Text style={styles.eyebrow}>SPINECARE BIOLAB</Text>
+          <Text style={styles.eyebrow}>SpineTest</Text>
           <Text style={styles.h2}>Assessment report</Text>
           <Text style={styles.small}>
             {new Date(assessment.createdAt).toLocaleString()}
