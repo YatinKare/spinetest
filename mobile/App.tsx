@@ -24,20 +24,20 @@ import {
   loadAssessments,
   saveAssessments,
 } from "./src/services/storage";
-import { Anatomy } from "./src/components/Anatomy";
 import {
   BottomAction,
   Button,
-  Empty,
   Header,
 } from "./src/components/UI";
 import { StandingFlow } from "./src/components/StandingFlow";
 import { RotationFlow } from "./src/components/RotationFlow";
 import { Findings, ReportScreen } from "./src/components/Results";
+<<<<<<< HEAD
 import {
   NativeTabNavigation,
   type MainTab,
 } from "./src/components/NativeTabNavigation";
+import { TwoPersonGuide } from "./src/components/TwoPersonGuide";
 import { colors, styles } from "./src/theme";
 
 const videos = [
@@ -187,20 +187,67 @@ function MobileApp() {
     return (
       <View style={styles.screen}>
         <ScrollView
-          contentContainerStyle={[styles.content, { paddingTop: 40 }]}
+          contentContainerStyle={[styles.content, { paddingTop: 28 }]}
         >
-          <Text style={styles.eyebrow}>SpineTest</Text>
-          <View style={{ paddingVertical: 20 }}>
-            <Anatomy height={260} />
-          </View>
-          <Text style={styles.title}>
-            {helper ? "An operator guides each step" : "Before you begin"}
+          <Text
+            style={{
+              color: colors.navy,
+              fontSize: 26,
+              fontWeight: "700",
+              letterSpacing: -0.6,
+            }}
+          >
+            SpineTest
           </Text>
-          <Text style={styles.subtitle}>
-            {helper
-              ? "One person is assessed. A second person operates the camera, marks landmarks and positions the phone for trunk rotation."
-              : "SpineTest records posture observations. It does not diagnose scoliosis or replace a doctor’s examination."}
-          </Text>
+          {helper ? (
+            <>
+              <TwoPersonGuide />
+              <Text style={styles.h2}>An operator guides each step</Text>
+              <Text style={styles.body}>
+                The operator reads the prompts, explains each step, takes the
+                photos and positions the phone for the rotation check.
+              </Text>
+            </>
+          ) : (
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+                gap: 14,
+                borderRadius: 22,
+                backgroundColor: colors.pale,
+                padding: 20,
+              }}
+            >
+              <View
+                accessibilityElementsHidden
+                importantForAccessibility="no"
+                style={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: 19,
+                  backgroundColor: colors.blue,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Text
+                  style={{
+                    color: colors.white,
+                    fontSize: 24,
+                    lineHeight: 28,
+                    fontWeight: "700",
+                  }}
+                >
+                  !
+                </Text>
+              </View>
+              <Text style={[styles.body, { flex: 1, paddingTop: 4 }]}>
+                This app records posture observations. It does not diagnose
+                scoliosis or replace a clinician’s examination.
+              </Text>
+            </View>
+          )}
           {!helper && (
             <Pressable
               accessibilityRole="checkbox"
@@ -280,8 +327,8 @@ function MobileApp() {
           style={{
             color: colors.navy,
             fontWeight: "700",
-            fontSize: 17,
-            letterSpacing: -0.5,
+            fontSize: 22,
+            letterSpacing: -0.6,
           }}
         >
           SpineTest
@@ -289,23 +336,21 @@ function MobileApp() {
       </View>
       {tab === "Home" && (
         <ScrollView contentContainerStyle={styles.content}>
-          <Text style={styles.eyebrow}>POSTURE OBSERVATIONS</Text>
-          <Text style={styles.title}>Home</Text>
           <View
             style={[styles.card, { backgroundColor: colors.navy, padding: 24 }]}
           >
             <Text style={{ color: "#B6C9FF", fontSize: 12, fontWeight: "600" }}>
-              2 PEOPLE REQUIRED
+              TWO PEOPLE
             </Text>
             <Text style={[styles.h2, { color: colors.white, fontSize: 26 }]}>
-              Start with a standing photo
+              Start an assessment
             </Text>
             <Text style={[styles.body, { color: "#D5DFF6" }]}>
-              An operator guides the photo, marks five landmarks and records
-              trunk rotation.
+              One person stands for the photos. The operator takes them, marks
+              landmarks and guides the rotation check.
             </Text>
             <Button
-              label="New assessment"
+              label="Start standing assessment"
               onPress={() => setFlow("standing")}
             />
           </View>
@@ -330,19 +375,9 @@ function MobileApp() {
               />
             </View>
           )}
-          <View style={styles.row}>
-            <Text style={styles.h2}>Video library</Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setLibrary(true)}
-            >
-              <Text style={{ color: colors.blue, fontWeight: "600" }}>
-                View all 4 →
-              </Text>
-            </Pressable>
-          </View>
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel="Browse movement videos"
             onPress={() => setLibrary(true)}
             style={[
               styles.card,
@@ -355,14 +390,9 @@ function MobileApp() {
           >
             <Text style={{ fontSize: 32, color: colors.blue }}>▶</Text>
             <View style={{ flex: 1, gap: 5 }}>
-              <Text style={styles.h2}>Movement videos</Text>
-              <Text style={styles.small}>Four videos · open in YouTube</Text>
+              <Text style={styles.h2}>Browse movement videos</Text>
             </View>
           </Pressable>
-          <Text style={styles.small}>
-            Photos and observations stay on this device. Reports leave it only
-            when you share them.
-          </Text>
         </ScrollView>
       )}
       {tab === "Analysis" &&
@@ -410,19 +440,79 @@ function MobileApp() {
             />
           </View>
         ) : (
-          <Empty
-            title="No observations yet"
-            detail="Start an assessment on Home. Your standing photo comes first."
-          />
+          <View style={[styles.card, { margin: 22, paddingVertical: 30 }]}>
+            <Text style={styles.h2}>No observations yet</Text>
+            <Text style={styles.subtitle}>Start with a standing photo.</Text>
+            <Button
+              label="Start standing assessment"
+              onPress={() => setFlow("standing")}
+            />
+          </View>
         ))}
       {tab === "Report" && (
         <View style={{ flex: 1 }}>
-          {assessments.length > 1 && <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 22, paddingVertical: 8, gap: 8 }}>
-            {assessments.map((item) => <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: selected?.id === item.id }} onPress={() => { setSelectedId(item.id); setReportRequest(0); }} style={{ padding: 12, borderRadius: 14, backgroundColor: selected?.id === item.id ? colors.pale : colors.white }}>
-              <Text style={{ color: colors.blue }}>{new Date(item.createdAt).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</Text>
-            </Pressable>)}
-          </ScrollView>}
-          <ReportScreen key={selected?.id ?? "empty"} assessment={selected} requestId={reportRequest} onRequestHandled={() => setReportRequest(0)} />
+          {assessments.length === 0 ? (
+            <View style={[styles.card, { margin: 22, paddingVertical: 30 }]}>
+              <Text style={styles.h2}>No report yet</Text>
+              <Text style={styles.subtitle}>
+                Start an assessment to create a report.
+              </Text>
+              <Button
+                label="Start standing assessment"
+                onPress={() => setFlow("standing")}
+              />
+            </View>
+          ) : (
+            <>
+              {assessments.length > 1 && (
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  style={{ flexGrow: 0 }}
+                  contentContainerStyle={{
+                    paddingHorizontal: 22,
+                    paddingVertical: 8,
+                    gap: 8,
+                  }}
+                >
+                  {assessments.map((item) => (
+                    <Pressable
+                      key={item.id}
+                      accessibilityRole="button"
+                      accessibilityState={{
+                        selected: selected?.id === item.id,
+                      }}
+                      onPress={() => {
+                        setSelectedId(item.id);
+                        setReportRequest(0);
+                      }}
+                      style={{
+                        padding: 12,
+                        borderRadius: 14,
+                        backgroundColor:
+                          selected?.id === item.id ? colors.pale : colors.white,
+                      }}
+                    >
+                      <Text style={{ color: colors.blue }}>
+                        {new Date(item.createdAt).toLocaleString(undefined, {
+                          month: "short",
+                          day: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </ScrollView>
+              )}
+              <ReportScreen
+                key={selected?.id ?? "empty"}
+                assessment={selected}
+                requestId={reportRequest}
+                onRequestHandled={() => setReportRequest(0)}
+              />
+            </>
+          )}
         </View>
       )}
       {tab === "Settings" && (
@@ -435,7 +525,7 @@ function MobileApp() {
               {assessments.length === 1 ? "" : "s"}
             </Text>
             <Text style={styles.small}>
-              No account or app sync. Device backups may include saved data.
+              Photos and observations stay on this device. Reports leave it only when you share them. No account or app sync; device backups may include saved data.
             </Text>
             <Button
               secondary
