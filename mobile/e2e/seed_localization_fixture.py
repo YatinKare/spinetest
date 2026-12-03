@@ -85,8 +85,8 @@ def synthetic_png() -> bytes:
         line(*a, *b, outline, 5)
     line(400, 260, 400, 760, outline, 6)
     line(260, 375, 560, 405, (139, 159, 203), 4)
-    for x, y in [(400, 150), (430, 450), (400, 750), (240, 375), (560, 405)]:
-        ellipse(x, y, 9, 9, (49, 94, 251))
+    for point in POINTS:
+        ellipse(round(point["x"]), round(point["y"]), 9, 9, (49, 94, 251))
 
     rows = b"".join(b"\0" + pixels[y * WIDTH * 3 : (y + 1) * WIDTH * 3] for y in range(HEIGHT))
     header = struct.pack(">IIBBBBB", WIDTH, HEIGHT, 8, 2, 0, 0, 0)
