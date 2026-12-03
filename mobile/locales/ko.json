@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "선 자세 사진을 촬영해 이 기기에서 정렬 기준점을 표시합니다.",
+    "NSMotionUsageDescription": "몸통 회전 측정 중 휴대전화 기울기를 측정합니다."
+  }
+}

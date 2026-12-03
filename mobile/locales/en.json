@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Take a standing back photo to mark alignment landmarks on this device.",
+    "NSMotionUsageDescription": "Measure phone tilt during trunk rotation readings."
+  }
+}

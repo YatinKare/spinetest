@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Platform, type ImageSourcePropType, View } from "react-native";
 import Feather from "@expo/vector-icons/Feather";
 import TabView, { type AppleIcon } from "react-native-bottom-tabs";
+import { useTranslation } from "react-i18next";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "../theme";
 
 export type MainTab = "Home" | "Analysis" | "Report" | "Settings";
@@ -12,13 +14,6 @@ const tabIcons: Record<MainTab, { ios: string; android: string }> = {
   Report: { ios: "doc.text", android: "file-text" },
   Settings: { ios: "gearshape", android: "settings" },
 };
-const tabLabels: Record<MainTab, string> = {
-  Home: "Home",
-  Analysis: "Analysis",
-  Report: "Report",
-  Settings: "Settings",
-};
-
 type TabRoute = {
   key: MainTab;
   title: string;
@@ -36,6 +31,8 @@ export function NativeTabNavigation({
   onChange: (tab: MainTab) => void;
   children: React.ReactNode;
 }) {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const [androidIcons, setAndroidIcons] = useState<
     Partial<Record<MainTab, ImageSourcePropType>>
   >({});
@@ -70,8 +67,8 @@ export function NativeTabNavigation({
         if (Platform.OS === "ios") {
           return {
             key: name,
-            title: tabLabels[name],
-            testID: `tab.${name.toLowerCase()}`,
+            title: t(name),
+            testID: `tab-${name.toLowerCase()}`,
             focusedIcon: {
               sfSymbol: tabIcons[name].ios as AppleIcon["sfSymbol"],
             },
@@ -82,13 +79,13 @@ export function NativeTabNavigation({
         }
         return {
           key: name,
-          title: tabLabels[name],
-          testID: `tab.${name.toLowerCase()}`,
+          title: t(name),
+          testID: `tab-${name.toLowerCase()}`,
           focusedIcon: androidIcons[name],
           unfocusedIcon: androidIcons[name],
         };
       }),
-    [androidIcons],
+    [androidIcons, t],
   );
   const index = routes.findIndex((route) => route.key === tab);
 
@@ -96,7 +93,16 @@ export function NativeTabNavigation({
     <TabView
       navigationState={{ index: Math.max(index, 0), routes }}
       renderScene={({ route }) =>
-        route.key === tab ? <View style={{ flex: 1 }}>{children}</View> : null
+        route.key === tab ? (
+          <View
+            style={{
+              flex: 1,
+              paddingBottom: Platform.OS === "ios" ? insets.bottom + 8 : 0,
+            }}
+          >
+            {children}
+          </View>
+        ) : null
       }
       onIndexChange={(nextIndex) => {
         const next = routes[nextIndex];

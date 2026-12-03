@@ -2,6 +2,7 @@ import React from "react";
 import Svg, { Circle, Ellipse, Line, Path } from "react-native-svg";
 import { colors } from "../theme";
 import { landmarks } from "../domain/assessment";
+import { useTranslation } from "react-i18next";
 
 export function Anatomy({
   landmark,
@@ -12,14 +13,15 @@ export function Anatomy({
   silhouette?: boolean;
   height?: number;
 }) {
+  const { t } = useTranslation();
   const stroke = silhouette ? "#FFFFFF" : "#748EC7";
   const point = landmark === undefined ? undefined : landmarks[landmark];
   return (
     <Svg
       accessibilityLabel={
         point
-          ? `Back view: ${point.title}`
-          : "Standing back view with relaxed arms and level stance"
+          ? t("Back view: {{landmark}}", { landmark: t(point.title) })
+          : t("Standing back view with relaxed arms and level stance")
       }
       width="100%"
       height={height}

@@ -15,7 +15,7 @@
 
   const copy = {
     ko: {
-      title: 'SpineCare BioLab', badge: '자가 관리 솔루션', language: 'English',
+      title: 'SpineTest', badge: '자가 관리 솔루션', language: 'English',
       tabs: { measure: '아담스 검사 측정', severity: '중증도 분석', exercise: '영상 운동 가이드' },
       measureTitle: '아담스 전굴 검사 (사진 각도 측정)',
       measureHelp: '허리를 90도로 숙여 등고선이 잘 보이게 찍은 사진을 업로드하세요. 사진 위에서 등의 가장 높이 솟은 두 곳(좌측 1번, 우측 1번)을 클릭하면 각도가 자동 측정됩니다.',
@@ -42,7 +42,7 @@
       ]
     },
     en: {
-      title: 'SpineCare BioLab', badge: 'Self-care guide', language: '한국어',
+      title: 'SpineTest', badge: 'Self-care guide', language: '한국어',
       tabs: { measure: 'Adams Test', severity: 'Severity', exercise: 'Exercise Videos' },
       measureTitle: 'Adams forward bend test (photo angle measurement)',
       measureHelp: 'Upload a photo taken while bending forward about 90 degrees, with the back contours visible. Click the two highest points on the back—one on each side—to estimate the angle.',

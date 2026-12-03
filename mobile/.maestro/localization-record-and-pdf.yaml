@@ -1,0 +1,79 @@
+appId: org.spinetest
+---
+# Seed one fictional assessment after localization-language-switch.yaml. The
+# The flow checks localized preview text and saves real WebView screenshots
+# for visual review of the rendered PDF in both languages.
+- launchApp:
+    clearState: false
+- waitForAnimationToEnd
+- tapOn: "분석"
+- startRecording: language-toggle-persistence-and-pdf
+- tapOn: "설정"
+- tapOn: "English"
+- assertVisible: "1 local assessment"
+- tapOn: "Analysis"
+- assertVisible: "Analysis"
+- scroll
+- assertVisible: "Upper thoracic"
+- assertVisible: "7.4°"
+- assertVisible: "Right side higher"
+- assertVisible: "3.2°"
+- assertVisible: "Left side higher"
+- assertVisible: "Lumbar, +2.6°, Left higher"
+- scroll
+- scroll
+- assertVisible: "3.8%"
+- assertVisible: "+5.0%"
+- assertVisible: "26.7%"
+- tapOn: "Settings"
+- tapOn: "한국어"
+- assertVisible: "검사 1건"
+- tapOn: "분석"
+- assertVisible: "분석"
+- scroll
+- assertVisible: "흉추 상부"
+- assertVisible: "7.4°"
+- assertVisible: "오른쪽이 높음"
+- assertVisible: "3.2°"
+- assertVisible: "왼쪽이 높음"
+- assertVisible: "2.6°"
+- scroll
+- scroll
+- assertVisible: "검사 대상자의 오른쪽이 높음"
+- assertVisible: "3.8%"
+- assertVisible: "+5.0%"
+- assertVisible: "26.7%"
+- stopApp
+- launchApp:
+    clearState: false
+- tapOn: "분석"
+- tapOn: "분석"
+- assertVisible: "분석"
+- scroll
+- assertVisible: "7.4°"
+- assertVisible: "오른쪽이 높음"
+- assertVisible: "3.2°"
+- assertVisible: "2.6°"
+- tapOn: "보고서"
+- assertVisible: "검사 보고서"
+- tapOn: "보고서 만들기"
+- assertVisible: "PDF 미리보기"
+- assertVisible: "흉추 상부 -7.4°"
+- assertVisible: "어깨뼈 높이 차이 +5.0%"
+- assertVisible: "PDF 공유"
+- takeScreenshot: ko-pdf-preview
+- tapOn: "‹ 완료"
+- tapOn: "설정"
+- tapOn: "English"
+- assertVisible: "Settings"
+- tapOn: "Report"
+- assertVisible: "Assessment report"
+- tapOn: "Create report"
+- assertVisible: "PDF preview"
+- assertVisible: "Upper thoracic -7.4°"
+- assertVisible: "Shoulder-blade height gap +5.0%"
+- assertVisible: "Share PDF"
+- takeScreenshot: en-pdf-preview
+- tapOn: "‹ Done"
+- stopRecording
+- stopApp

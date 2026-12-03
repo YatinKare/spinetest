@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, Animated, Easing, View } from "react-native";
 import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from "react-native-svg";
 import { type Region, regionLabels } from "../domain/assessment";
@@ -17,6 +18,7 @@ export function ForwardBendGuide({
   region?: Region;
   animated?: boolean;
 }) {
+  const { t } = useTranslation();
   const movement = useRef(new Animated.Value(1)).current;
   const [bend, setBend] = useState(1);
   const [reduceMotion, setReduceMotion] = useState(true);
@@ -71,9 +73,9 @@ export function ForwardBendGuide({
         width="100%"
         height={260}
         viewBox="0 0 340 260"
-        accessibilityLabel={`Forward bend with knees straight and hands together. Phone across the ${regionLabels[region].toLowerCase()}, screen up, top toward the person's left.`}
+        accessibilityLabel={t("Forward bend with knees straight and hands together. Phone across the {{region}}, screen up, top toward the person’s left.", { region: t(regionLabels[region]).toLowerCase() })}
       >
-        <SvgText x={18} y={24} fontSize={11} fill={colors.muted}>Side view</SvgText>
+        <SvgText x={18} y={24} fontSize={11} fill={colors.muted}>{t("Side view")}</SvgText>
         <Line x1={35} y1={238} x2={257} y2={238} stroke="#CCD6E9" strokeWidth={2} />
         <Path d="M194 153L188 195L187 230M211 153L216 195L218 230" fill="none" stroke="#A8B8D1" strokeWidth={19} strokeLinecap="round" />
         <Path d="M184 232H165M216 232H237" fill="none" stroke="#8095B5" strokeWidth={11} strokeLinecap="round" />
@@ -100,8 +102,8 @@ export function ForwardBendGuide({
         <Line x1={297} y1={61} x2={297} y2={125} stroke="#A3B6D4" strokeWidth={2} />
         <Rect x={280} y={level.rear} width={35} height={10} rx={3} fill={colors.blue} />
         <Circle cx={284} cy={level.rear + 5} r={1.7} fill={colors.white} />
-        <SvgText x={298} y={146} textAnchor="middle" fontSize={8} fill={colors.muted}>Screen up</SvgText>
-        <SvgText x={18} y={254} fontSize={10} fill={colors.muted}>Knees straight · hands together</SvgText>
+        <SvgText x={298} y={146} textAnchor="middle" fontSize={8} fill={colors.muted}>{t("Screen up")}</SvgText>
+        <SvgText x={18} y={254} fontSize={10} fill={colors.muted}>{t("Knees straight · hands together")}</SvgText>
       </Svg>
     </View>
   );

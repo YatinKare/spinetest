@@ -1,38 +1,32 @@
-appId: ${APP_ID}
+appId: org.spinetest
+name: Native tabs and empty assessment entry points (Korean default)
+tags:
+  - ios
+  - native-tabs
+  - onboarding
 ---
 - launchApp:
     clearState: true
-- assertVisible: Before you begin
-- takeScreenshot: captures/${RUN}-before-consent
-- assertVisible: I understand this is not a medical diagnosis.
-- tapOn: I understand this is not a medical diagnosis.
-- tapOn: Continue
-- assertVisible: An operator guides each step
-- takeScreenshot: captures/${RUN}-operator-guide
-- tapOn: Continue
-- assertVisible: New assessment
-- takeScreenshot: captures/${RUN}-home
-- startRecording: captures/${RUN}-tabs
-- tapOn: ".*Analysis"
-- assertVisible: No observations yet
-- takeScreenshot: captures/${RUN}-empty-analysis
-- tapOn: ".*Report"
-- assertVisible: No report yet
-- takeScreenshot: captures/${RUN}-empty-report
-- tapOn: ".*Settings"
-- assertVisible: On this device
-- scroll
-- assertVisible: Settings
-- assertVisible: ".*Home"
-- tapOn: ".*Home"
-- assertVisible: New assessment
-- scroll
-- assertVisible: ".*Reports leave it only when you share them.*"
-- assertVisible: ".*Analysis"
-- tapOn: ".*Analysis"
-- assertVisible: No observations yet
-- tapOn: ".*Report"
-- assertVisible: No report yet
-- tapOn: ".*Home"
-- assertVisible: New assessment
+- assertVisible: "시작하기 전에"
+- tapOn: "이 결과가 의학적 진단이 아님을 이해합니다."
+- tapOn: "계속"
+- assertVisible: "진행자가 각 단계를 안내합니다"
+- tapOn: "계속"
+- assertVisible: "새 검사"
+- waitForAnimationToEnd
+- tapOn: "분석"
+- startRecording: native-tabs-korean
+- assertVisible: "관찰 내용이 없습니다"
+- assertVisible: "검사 시작"
+- takeScreenshot: native-tabs-analysis-empty-ko
+- tapOn: "보고서"
+- assertVisible: "보고서가 없습니다"
+- assertVisible: "검사 시작"
+- takeScreenshot: native-tabs-report-empty-ko
+- tapOn: "설정"
+- assertVisible: "설정"
+- assertVisible: "이 기기에 저장됨"
+- takeScreenshot: native-tabs-settings-ko
+- tapOn: "홈"
+- assertVisible: "새 검사"
 - stopRecording

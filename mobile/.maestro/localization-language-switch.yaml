@@ -1,0 +1,35 @@
+appId: org.spinetest
+---
+- launchApp:
+    clearState: true
+- assertVisible: "시작하기 전에"
+- assertVisible: "한국어"
+- tapOn: "English"
+- assertVisible: "Before you begin"
+- assertVisible: "I understand this is not a medical diagnosis."
+- tapOn: "한국어"
+- assertVisible: "시작하기 전에"
+- tapOn: "이 결과가 의학적 진단이 아님을 이해합니다."
+- tapOn: "계속"
+- assertVisible: "진행자가 각 단계를 안내합니다"
+- tapOn: "계속"
+- waitForAnimationToEnd
+- tapOn: "분석"
+- tapOn: "설정"
+- assertVisible: "언어"
+- tapOn: "English"
+- assertVisible: "Settings"
+- assertVisible: "On this device"
+- stopApp
+- launchApp:
+    clearState: false
+- tapOn: "Analysis"
+- tapOn: "Settings"
+- assertVisible: "English"
+- tapOn: "한국어"
+- assertVisible: "설정"
+- stopApp
+- launchApp:
+    clearState: false
+- tapOn: "분석"
+- stopApp
