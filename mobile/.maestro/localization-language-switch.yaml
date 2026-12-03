@@ -13,8 +13,10 @@ appId: org.spinetest
 - tapOn: "계속"
 - assertVisible: "진행자가 각 단계를 안내합니다"
 - tapOn: "계속"
-- assertVisible: "홈"
-- tapOn: "설정"
+- assertVisible:
+    id: tab-home
+- tapOn:
+    id: tab-settings
 - assertVisible: "언어"
 - tapOn: "English"
 - assertVisible: "Settings"
@@ -22,14 +24,20 @@ appId: org.spinetest
 - stopApp
 - launchApp:
     clearState: false
-- assertVisible: "Home"
-- assertVisible: "Settings"
-- tapOn: "Settings"
+- assertVisible:
+    id: tab-home
+- assertVisible:
+    id: tab-settings
+- tapOn:
+    id: tab-settings
 - assertVisible: "English"
 - tapOn: "한국어"
 - assertVisible: "설정"
 - stopApp
 - launchApp:
     clearState: false
-- assertVisible: "홈"
-- assertVisible: "설정"
+- assertVisible:
+    id: tab-home
+- assertVisible:
+    id: tab-settings
+- stopApp

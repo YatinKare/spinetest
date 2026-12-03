@@ -1,21 +1,72 @@
 appId: org.spinetest
 ---
-# E2E precondition: one valid assessment and its photo already exist on-device.
-# This flow verifies a language switch leaves the saved record available and
-# that the generated PDF uses Korean after switching to Korean.
+# Seed one fictional assessment after localization-language-switch.yaml. The
+# preview assertions cover the app's localized PDF creation/preview UI; the
+# native PDF WebView content itself needs a separate visual/device check.
 - launchApp:
     clearState: false
 - tapOn:
     id: tab-settings
 - tapOn: "English"
 - assertVisible: "1 local assessment"
+- tapOn:
+    id: tab-analysis
+- assertVisible: "Analysis"
+- assertVisible: "Upper thoracic"
+- assertVisible: "7.4°"
+- assertVisible: "Right side higher"
+- assertVisible: "3.2°"
+- assertVisible: "Left side higher"
+- assertVisible: "2.6°"
+- scroll
+- assertVisible: "3.8%"
+- assertVisible: "5.0%"
+- assertVisible: "26.7%"
+- tapOn:
+    id: tab-settings
 - tapOn: "한국어"
 - assertVisible: "검사 1건"
-- tapOn: "분석"
-- assertVisible: "선 자세 정렬"
-- tapOn: "보고서"
+- tapOn:
+    id: tab-analysis
+- assertVisible: "분석"
+- assertVisible: "흉추 상부"
+- assertVisible: "7.4°"
+- assertVisible: "오른쪽이 높음"
+- assertVisible: "3.2°"
+- assertVisible: "왼쪽이 높음"
+- assertVisible: "2.6°"
+- scroll
+- assertVisible: "3.8%"
+- assertVisible: "5.0%"
+- assertVisible: "26.7%"
+- stopApp
+- launchApp:
+    clearState: false
+- assertVisible:
+    id: tab-analysis
+- tapOn:
+    id: tab-analysis
+- assertVisible: "분석"
+- assertVisible: "7.4°"
+- assertVisible: "오른쪽이 높음"
+- assertVisible: "3.2°"
+- assertVisible: "2.6°"
+- tapOn:
+    id: tab-report
+- assertVisible: "검사 보고서"
 - tapOn: "보고서 만들기"
 - assertVisible: "PDF 미리보기"
-- assertVisible: "검사 보고서"
-- assertVisible: "선 자세 정렬"
 - assertVisible: "PDF 공유"
+- tapOn: "완료"
+- tapOn:
+    id: tab-settings
+- tapOn: "English"
+- assertVisible: "Settings"
+- tapOn:
+    id: tab-report
+- assertVisible: "Assessment report"
+- tapOn: "Create report"
+- assertVisible: "PDF preview"
+- assertVisible: "Share PDF"
+- tapOn: "Done"
+- stopApp
