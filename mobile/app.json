@@ -29,7 +29,8 @@
           "recordAudioAndroid": false
         }
       ],
-      "expo-dev-client"
+      "expo-dev-client",
+      "react-native-bottom-tabs"
     ]
   }
 }

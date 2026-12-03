@@ -29,21 +29,17 @@ import {
   BottomAction,
   Button,
   Empty,
-  Glass,
   Header,
 } from "./src/components/UI";
 import { StandingFlow } from "./src/components/StandingFlow";
 import { RotationFlow } from "./src/components/RotationFlow";
 import { Findings, ReportScreen } from "./src/components/Results";
+import {
+  NativeTabNavigation,
+  type MainTab,
+} from "./src/components/NativeTabNavigation";
 import { colors, styles } from "./src/theme";
 
-type Tab = "Home" | "Analysis" | "Report" | "Settings";
-const tabs: { name: Tab; icon: string }[] = [
-  { name: "Home", icon: "⌂" },
-  { name: "Analysis", icon: "⌁" },
-  { name: "Report", icon: "▤" },
-  { name: "Settings", icon: "⚙" },
-];
 const videos = [
   {
     id: "kgTL5G1ibIo",
@@ -78,7 +74,7 @@ function MobileApp() {
     [helper, setHelper] = useState(false);
   const [assessments, setAssessments] = useState<Assessment[]>([]),
     [selectedId, setSelectedId] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab>("Home"),
+  const [tab, setTab] = useState<MainTab>("Home"),
     [flow, setFlow] = useState<"standing" | "findings" | "rotation" | null>(
       null,
     );
@@ -276,7 +272,9 @@ function MobileApp() {
       />
     );
   return (
-    <View style={styles.screen}>
+    <>
+      <NativeTabNavigation tab={tab} onChange={setTab}>
+        <View style={styles.screen}>
       <View style={{ paddingHorizontal: 22, paddingTop: 12, paddingBottom: 8 }}>
         <Text
           style={{
@@ -459,53 +457,8 @@ function MobileApp() {
           </View>
         </ScrollView>
       )}
-      <Glass
-        style={{
-          marginHorizontal: 16,
-          marginTop: 6,
-          marginBottom: 4,
-          padding: 6,
-        }}
-      >
-        <View style={{ flexDirection: "row" }}>
-          {tabs.map((item) => (
-            <Pressable
-              key={item.name}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: tab === item.name }}
-              onPress={() => setTab(item.name)}
-              style={{
-                flex: 1,
-                alignItems: "center",
-                justifyContent: "center",
-                paddingVertical: 9,
-                borderRadius: 20,
-                backgroundColor:
-                  tab === item.name ? colors.pale : "transparent",
-                gap: 3,
-              }}
-            >
-              <Text
-                style={{
-                  color: tab === item.name ? colors.blue : colors.muted,
-                  fontSize: 22,
-                }}
-              >
-                {item.icon}
-              </Text>
-              <Text
-                style={{
-                  color: tab === item.name ? colors.blue : colors.muted,
-                  fontSize: 11,
-                  fontWeight: "600",
-                }}
-              >
-                {item.name}
-              </Text>
-            </Pressable>
-          ))}
         </View>
-      </Glass>
+      </NativeTabNavigation>
       <Modal
         visible={library}
         animationType="slide"
@@ -562,7 +515,7 @@ function MobileApp() {
           </ScrollView>
         </View>
       </Modal>
-    </View>
+    </>
   );
 }
 
@@ -570,7 +523,7 @@ export default function App() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
+        <SafeAreaView style={styles.screen} edges={["top"]}>
           <StatusBar barStyle="dark-content" />
           <MobileApp />
         </SafeAreaView>

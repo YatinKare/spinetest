@@ -1,0 +1,113 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { Platform, type ImageSourcePropType, View } from "react-native";
+import Feather from "@expo/vector-icons/Feather";
+import TabView, { type AppleIcon } from "react-native-bottom-tabs";
+import { colors } from "../theme";
+
+export type MainTab = "Home" | "Analysis" | "Report" | "Settings";
+
+const tabIcons: Record<MainTab, { ios: string; android: string }> = {
+  Home: { ios: "house", android: "home" },
+  Analysis: { ios: "chart.xyaxis.line", android: "activity" },
+  Report: { ios: "doc.text", android: "file-text" },
+  Settings: { ios: "gearshape", android: "settings" },
+};
+const tabLabels: Record<MainTab, string> = {
+  Home: "Home",
+  Analysis: "Analysis",
+  Report: "Report",
+  Settings: "Settings",
+};
+
+type TabRoute = {
+  key: MainTab;
+  title: string;
+  testID: string;
+  focusedIcon?: AppleIcon | ImageSourcePropType;
+  unfocusedIcon?: AppleIcon | ImageSourcePropType;
+};
+
+export function NativeTabNavigation({
+  tab,
+  onChange,
+  children,
+}: {
+  tab: MainTab;
+  onChange: (tab: MainTab) => void;
+  children: React.ReactNode;
+}) {
+  const [androidIcons, setAndroidIcons] = useState<
+    Partial<Record<MainTab, ImageSourcePropType>>
+  >({});
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+    let active = true;
+    void Promise.all(
+      (Object.keys(tabIcons) as MainTab[]).map(async (name) => [
+        name,
+        await Feather.getImageSource(
+          tabIcons[name].android as keyof typeof Feather.glyphMap,
+          24,
+          colors.muted,
+        ),
+      ] as const),
+    ).then((entries) => {
+      if (!active) return;
+      setAndroidIcons(
+        Object.fromEntries(
+          entries.filter((entry) => entry[1]).map(([name, source]) => [name, source!]),
+        ),
+      );
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const routes = useMemo(
+    () =>
+      (Object.keys(tabIcons) as MainTab[]).map((name): TabRoute => {
+        if (Platform.OS === "ios") {
+          return {
+            key: name,
+            title: tabLabels[name],
+            testID: `tab.${name.toLowerCase()}`,
+            focusedIcon: {
+              sfSymbol: tabIcons[name].ios as AppleIcon["sfSymbol"],
+            },
+            unfocusedIcon: {
+              sfSymbol: tabIcons[name].ios as AppleIcon["sfSymbol"],
+            },
+          };
+        }
+        return {
+          key: name,
+          title: tabLabels[name],
+          testID: `tab.${name.toLowerCase()}`,
+          focusedIcon: androidIcons[name],
+          unfocusedIcon: androidIcons[name],
+        };
+      }),
+    [androidIcons],
+  );
+  const index = routes.findIndex((route) => route.key === tab);
+
+  return (
+    <TabView
+      navigationState={{ index: Math.max(index, 0), routes }}
+      renderScene={({ route }) =>
+        route.key === tab ? <View style={{ flex: 1 }}>{children}</View> : null
+      }
+      onIndexChange={(nextIndex) => {
+        const next = routes[nextIndex];
+        if (next) onChange(next.key);
+      }}
+      labeled
+      hapticFeedbackEnabled
+      minimizeBehavior="never"
+      scrollEdgeAppearance="default"
+      tabBarActiveTintColor={colors.blue}
+      tabBarInactiveTintColor={colors.muted}
+    />
+  );
+}

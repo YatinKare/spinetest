@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import {
   AccessibilityInfo,
   ActivityIndicator,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -10,11 +9,8 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
-import {
-  GlassView,
-  isGlassEffectAPIAvailable,
-  isLiquidGlassAvailable,
-} from "expo-glass-effect";
+import { LiquidGlassView, isLiquidGlassSupported } from "@callstack/liquid-glass";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, styles } from "../theme";
 
 export function Glass({
@@ -39,21 +35,22 @@ export function Glass({
       listener.remove();
     };
   }, []);
-  const available =
-    Platform.OS === "ios" &&
-    !reduceTransparency &&
-    isLiquidGlassAvailable() &&
-    isGlassEffectAPIAvailable();
-  return available ? (
-    <GlassView glassEffectStyle="regular" style={[ui.glass, style]}>
+  return isLiquidGlassSupported && !reduceTransparency ? (
+    <LiquidGlassView
+      effect="regular"
+      interactive
+      style={[ui.glass, style]}
+    >
       {children}
-    </GlassView>
+    </LiquidGlassView>
   ) : (
     <View
       style={[
         ui.glass,
         {
-          backgroundColor: colors.white,
+          backgroundColor: reduceTransparency
+            ? colors.white
+            : "rgba(255,255,255,0.92)",
           borderWidth: 1,
           borderColor: colors.line,
         },
@@ -100,11 +97,13 @@ export function Button({
   );
 }
 export function BottomAction(props: React.ComponentProps<typeof Button>) {
+  const insets = useSafeAreaInsets();
   return (
     <Glass
       style={{
         marginHorizontal: 16,
-        marginVertical: 10,
+        marginTop: 10,
+        marginBottom: Math.max(10, insets.bottom),
         padding: 8,
         borderRadius: 28,
       }}
