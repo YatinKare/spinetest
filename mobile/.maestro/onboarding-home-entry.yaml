@@ -9,8 +9,8 @@ tags:
 - launchApp:
     clearState: true
 - startRecording: onboarding-assessment-entry
-- takeScreenshot: onboarding-before-acknowledgment
 - assertVisible: "This app does not diagnose scoliosis or replace a clinician’s examination."
+- takeScreenshot: onboarding-before-acknowledgment
 - assertNotVisible: "Before you begin"
 - assertVisible:
     text: Continue
@@ -35,21 +35,23 @@ tags:
 - tapOn: ".*Close"
 - tapOn: Leave
 - assertVisible: "Start assessment"
-- tapOn: Analysis
+- tapOn: ".*Analysis"
 - assertVisible: "No observations yet"
+- takeScreenshot: analysis-empty-after-onboarding
 - tapOn: Start assessment
 - assertVisible: "2 people required"
 - tapOn: ".*Close"
 - tapOn: Leave
 - assertVisible: "No observations yet"
-- tapOn: Report
+- tapOn: ".*Report"
 - assertVisible: "No report yet"
+- takeScreenshot: report-empty-after-onboarding
 - tapOn: Start assessment
 - assertVisible: "2 people required"
 - tapOn: ".*Close"
 - tapOn: Leave
 - assertVisible: "No report yet"
-- tapOn: Settings
+- tapOn: ".*Settings"
 - assertVisible: "On this device"
 - assertVisible: "Photos and observations stay on this device. Reports leave it only when you share them. No account or app sync; device backups may include saved data."
 - takeScreenshot: settings-local-data-copy
