@@ -12,15 +12,17 @@ appId: org.spinetest
 - tapOn:
     id: tab-analysis
 - assertVisible: "Analysis"
+- scroll
 - assertVisible: "Upper thoracic"
 - assertVisible: "7.4°"
 - assertVisible: "Right side higher"
 - assertVisible: "3.2°"
 - assertVisible: "Left side higher"
-- assertVisible: "2.6°"
+- assertVisible: "Lumbar, +2.6°, Left higher"
+- scroll
 - scroll
 - assertVisible: "3.8%"
-- assertVisible: "5.0%"
+- assertVisible: "+5.0%"
 - assertVisible: "26.7%"
 - tapOn:
     id: tab-settings
@@ -29,6 +31,7 @@ appId: org.spinetest
 - tapOn:
     id: tab-analysis
 - assertVisible: "분석"
+- scroll
 - assertVisible: "흉추 상부"
 - assertVisible: "7.4°"
 - assertVisible: "오른쪽이 높음"
@@ -36,8 +39,10 @@ appId: org.spinetest
 - assertVisible: "왼쪽이 높음"
 - assertVisible: "2.6°"
 - scroll
+- scroll
+- assertVisible: "검사 대상자의 오른쪽이 높음"
 - assertVisible: "3.8%"
-- assertVisible: "5.0%"
+- assertVisible: "+5.0%"
 - assertVisible: "26.7%"
 - stopApp
 - launchApp:
@@ -47,6 +52,7 @@ appId: org.spinetest
 - tapOn:
     id: tab-analysis
 - assertVisible: "분석"
+- scroll
 - assertVisible: "7.4°"
 - assertVisible: "오른쪽이 높음"
 - assertVisible: "3.2°"
@@ -56,8 +62,10 @@ appId: org.spinetest
 - assertVisible: "검사 보고서"
 - tapOn: "보고서 만들기"
 - assertVisible: "PDF 미리보기"
+- assertVisible: "흉추 상부 -7.4°"
+- assertVisible: "어깨뼈 높이 차이 +5.0%"
 - assertVisible: "PDF 공유"
-- tapOn: "완료"
+- tapOn: "‹ 완료"
 - tapOn:
     id: tab-settings
 - tapOn: "English"
@@ -67,6 +75,8 @@ appId: org.spinetest
 - assertVisible: "Assessment report"
 - tapOn: "Create report"
 - assertVisible: "PDF preview"
+- assertVisible: "Upper thoracic -7.4°"
+- assertVisible: "Shoulder-blade height gap +5.0%"
 - assertVisible: "Share PDF"
-- tapOn: "Done"
+- tapOn: "‹ Done"
 - stopApp

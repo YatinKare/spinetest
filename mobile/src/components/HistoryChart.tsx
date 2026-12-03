@@ -133,7 +133,7 @@ export function HistoryChart({
               <Text style={styles.small}>{sessionDate(selected.timestamp)} · {t("{{current}} of {{total}}", { current: index + 1, total: sessions.length })}</Text>
               <Text style={styles.body}>{t(regionLabels[region])}</Text>
               <Text style={chart.value}>{selected.values[region] === null ? t("Not recorded") : signedDegrees(selected.values[region])}</Text>
-              {selected.values[region] !== null && <Text style={styles.small}>{rotationDirection(selected.values[region]) === "Level" ? t("Level") : t("Person’s {{side}}", { side: t(rotationDirection(selected.values[region])).toLowerCase() })}</Text>}
+              {selected.values[region] !== null && <Text style={styles.small}>{rotationDirection(selected.values[region]) === "Level" ? t("Level") : t(rotationDirection(selected.values[region]) === "Left higher" ? "Person’s left higher" : "Person’s right higher")}</Text>}
               <View style={styles.row}>
                 <Pressable accessibilityRole="button" accessibilityLabel={t("Previous assessment")} accessibilityState={{ disabled: index <= 0 }} disabled={index <= 0} onPress={() => choose(index - 1)} style={[chart.navigation, index <= 0 && chart.disabled]}><Text style={chart.navigationText}>‹ {t("Previous")}</Text></Pressable>
                 <Pressable accessibilityRole="button" accessibilityLabel={t("Next assessment")} accessibilityState={{ disabled: index >= sessions.length - 1 }} disabled={index >= sessions.length - 1} onPress={() => choose(index + 1)} style={[chart.navigation, index >= sessions.length - 1 && chart.disabled]}><Text style={chart.navigationText}>{t("Next ›")}</Text></Pressable>
