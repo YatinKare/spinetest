@@ -1,0 +1,48 @@
+appId: org.spinetest
+name: Forward bend ATR instructions — English (seeded simulator fixture)
+tags:
+  - ios-simulator-only
+  - instructions
+  - seeded-fixture
+---
+- launchApp:
+    clearState: false
+- runFlow:
+    when:
+      visible: "설정"
+    commands:
+      - tapOn: "설정"
+      - tapOn: "English"
+- runFlow:
+    when:
+      visible: "Settings"
+    commands:
+      - tapOn: "Settings"
+      - tapOn: "English"
+- tapOn: "Analysis"
+- assertVisible: ".*Continue to trunk rotation.*"
+- startRecording: forward-bend-atr-instructions-en
+- tapOn: "Continue to trunk rotation"
+- assertVisible: "TRUNK ROTATION"
+- assertVisible: "2 people required"
+- assertVisible: ".*Operator: read these steps and explain them to the person.*"
+- assertVisible: ".*Feet together, knees straight, hands together. Bend forward comfortably.*"
+- assertVisible: "Phone placement"
+- assertVisible: ".*Remove the case. Screen up, long edge across the back.*"
+- assertVisible: ".*Forward bend with knees straight and hands together.*"
+- assertVisible: "Upper thoracic"
+- assertVisible: "Main thoracic"
+- assertVisible: "Lumbar"
+- waitForAnimationToEnd
+- repeat:
+    times: 12
+    commands:
+      - assertVisible: "Lumbar"
+- repeat:
+    times: 12
+    commands:
+      - assertVisible: "Upper thoracic"
+- takeScreenshot: forward-bend-atr-instructions-en
+- stopRecording
+# Stop before calibration starts; no simulated sensor readings are produced.
+- tapOn: ".*Done"

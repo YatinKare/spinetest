@@ -1,0 +1,55 @@
+appId: org.spinetest
+name: Standing photo instructions — English
+tags:
+  - ios-simulator-only
+  - instructions
+  - english
+---
+- launchApp:
+    clearState: false
+- runFlow:
+    when:
+      visible: "설정"
+    commands:
+      - tapOn: "설정"
+      - assertVisible: "언어"
+      - tapOn: "English"
+- runFlow:
+    when:
+      visible: "Settings"
+    commands:
+      - tapOn: "Settings"
+      - assertVisible: "Language"
+      - tapOn: "English"
+- tapOn: "Home"
+- assertVisible: "New assessment"
+- tapOn: "New assessment"
+- assertVisible: ".*STANDING PHOTO.*1.*"
+- assertVisible: "2 people required"
+- assertVisible: ".*Ask for permission before taking a back photo.*"
+- takeScreenshot: standing-instructions-en-page-1
+- startRecording: standing-instructions-en
+- tapOn: "Continue"
+- assertVisible: ".*STANDING PHOTO.*2.*"
+- assertVisible: "Stand naturally"
+- assertVisible: ".*Face away from the camera.*"
+- takeScreenshot: standing-instructions-en-page-2
+- tapOn: "Continue"
+- assertVisible: ".*STANDING PHOTO.*3.*"
+- assertVisible: "Keep the camera level"
+- assertVisible: ".*Use the rear camera at mid-back height.*"
+- takeScreenshot: standing-instructions-en-page-3
+- waitForAnimationToEnd
+- repeat:
+    times: 12
+    commands:
+      - assertVisible: "Keep the camera level"
+- extendedWaitUntil:
+    visible: ".*Use the rear camera at mid-back height.*"
+    timeout: 6000
+- takeScreenshot: standing-instructions-en-page-3-hold
+- stopRecording
+# Stop before opening the live camera; this flow does not simulate a person or photo.
+- tapOn: ".*Close.*"
+- assertVisible: "Leave assessment?"
+- tapOn: "Leave"

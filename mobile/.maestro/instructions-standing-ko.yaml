@@ -1,0 +1,52 @@
+appId: org.spinetest
+name: Standing photo instructions — Korean
+tags:
+  - ios-simulator-only
+  - instructions
+  - korean
+---
+- launchApp:
+    clearState: false
+- runFlow:
+    when:
+      visible: "Settings"
+    commands:
+      - tapOn: "Settings"
+      - tapOn: "한국어"
+- runFlow:
+    when:
+      visible: "설정"
+    commands:
+      - tapOn: "설정"
+      - tapOn: "한국어"
+- tapOn: "홈"
+- assertVisible: ".*새 검사.*"
+- tapOn: "새 검사"
+- assertVisible: ".*선 자세 사진.*1.*"
+- assertVisible: "두 명이 필요합니다"
+- assertVisible: ".*등 사진을 촬영하기 전에 동의를 구하세요.*"
+- startRecording: standing-instructions-ko
+- takeScreenshot: standing-instructions-ko-page-1
+- tapOn: "계속"
+- assertVisible: ".*선 자세 사진.*2.*"
+- assertVisible: "자연스럽게 서기"
+- assertVisible: ".*카메라를 등지고 섭니다.*"
+- takeScreenshot: standing-instructions-ko-page-2
+- tapOn: "계속"
+- assertVisible: ".*선 자세 사진.*3.*"
+- assertVisible: "카메라를 수평으로 유지"
+- assertVisible: ".*후면 카메라를 등 중간 높이에 맞춥니다.*"
+- waitForAnimationToEnd
+- repeat:
+    times: 12
+    commands:
+      - assertVisible: "카메라를 수평으로 유지"
+- extendedWaitUntil:
+    visible: ".*후면 카메라를 등 중간 높이에 맞춥니다.*"
+    timeout: 6000
+- takeScreenshot: standing-instructions-ko-page-3
+- stopRecording
+# Stop before opening the live camera; this flow does not simulate a person or photo.
+- tapOn: ".*닫기.*"
+- assertVisible: "검사를 종료할까요?"
+- tapOn: "종료"

@@ -28,6 +28,7 @@ import { colors, styles } from "../theme";
 import { Anatomy } from "./Anatomy";
 import { BottomAction, Button, Header } from "./UI";
 import { PhotoMarker } from "./PhotoMarker";
+import { InstructionScene } from "./InstructionScene";
 
 const instructions = [
   {
@@ -206,6 +207,10 @@ export function StandingFlow({
             horizontal
             pagingEnabled
             showsHorizontalScrollIndicator={false}
+            scrollEventThrottle={16}
+            onScroll={(e) =>
+              setPage(Math.round(e.nativeEvent.contentOffset.x / width))
+            }
             onMomentumScrollEnd={(e) =>
               setPage(Math.round(e.nativeEvent.contentOffset.x / width))
             }
@@ -226,7 +231,21 @@ export function StandingFlow({
                     { backgroundColor: "#E8EEFF", minHeight: 260 },
                   ]}
                 >
-                  <Anatomy height={270} landmark={slide.landmark} />
+                  {page === i ? (
+                    <InstructionScene
+                      pose="standing"
+                      height={270}
+                      accessibilityLabel={
+                        slide.landmark === undefined
+                          ? t("Standing back view with relaxed arms and level stance")
+                          : t("Back view: {{landmark}}", {
+                              landmark: t(landmarks[slide.landmark]!.title),
+                            })
+                      }
+                    />
+                  ) : (
+                    <View style={{ height: 270 }} />
+                  )}
                 </View>
                 <Text style={styles.title}>{t(slide.title)}</Text>
                 <Text style={styles.subtitle}>{t(slide.text)}</Text>
@@ -258,11 +277,10 @@ export function StandingFlow({
             onPress={() =>
               page === 2
                 ? void openCamera()
-                : (slides.current?.scrollTo({
+                : slides.current?.scrollTo({
                     x: width * (page + 1),
                     animated: true,
-                  }),
-                  setPage(page + 1))
+                  })
             }
           />
         </>
