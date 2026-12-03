@@ -1,16 +1,17 @@
 appId: org.spinetest
 ---
 # Seed one fictional assessment after localization-language-switch.yaml. The
-# preview assertions cover the app's localized PDF creation/preview UI; the
-# native PDF WebView content itself needs a separate visual/device check.
+# The flow checks localized preview text and saves real WebView screenshots
+# for visual review of the rendered PDF in both languages.
 - launchApp:
     clearState: false
-- tapOn:
-    id: tab-settings
+- waitForAnimationToEnd
+- tapOn: "분석"
+- startRecording: language-toggle-persistence-and-pdf
+- tapOn: "설정"
 - tapOn: "English"
 - assertVisible: "1 local assessment"
-- tapOn:
-    id: tab-analysis
+- tapOn: "Analysis"
 - assertVisible: "Analysis"
 - scroll
 - assertVisible: "Upper thoracic"
@@ -24,12 +25,10 @@ appId: org.spinetest
 - assertVisible: "3.8%"
 - assertVisible: "+5.0%"
 - assertVisible: "26.7%"
-- tapOn:
-    id: tab-settings
+- tapOn: "Settings"
 - tapOn: "한국어"
 - assertVisible: "검사 1건"
-- tapOn:
-    id: tab-analysis
+- tapOn: "분석"
 - assertVisible: "분석"
 - scroll
 - assertVisible: "흉추 상부"
@@ -47,36 +46,34 @@ appId: org.spinetest
 - stopApp
 - launchApp:
     clearState: false
-- assertVisible:
-    id: tab-analysis
-- tapOn:
-    id: tab-analysis
+- tapOn: "분석"
+- tapOn: "분석"
 - assertVisible: "분석"
 - scroll
 - assertVisible: "7.4°"
 - assertVisible: "오른쪽이 높음"
 - assertVisible: "3.2°"
 - assertVisible: "2.6°"
-- tapOn:
-    id: tab-report
+- tapOn: "보고서"
 - assertVisible: "검사 보고서"
 - tapOn: "보고서 만들기"
 - assertVisible: "PDF 미리보기"
 - assertVisible: "흉추 상부 -7.4°"
 - assertVisible: "어깨뼈 높이 차이 +5.0%"
 - assertVisible: "PDF 공유"
+- takeScreenshot: ko-pdf-preview
 - tapOn: "‹ 완료"
-- tapOn:
-    id: tab-settings
+- tapOn: "설정"
 - tapOn: "English"
 - assertVisible: "Settings"
-- tapOn:
-    id: tab-report
+- tapOn: "Report"
 - assertVisible: "Assessment report"
 - tapOn: "Create report"
 - assertVisible: "PDF preview"
 - assertVisible: "Upper thoracic -7.4°"
 - assertVisible: "Shoulder-blade height gap +5.0%"
 - assertVisible: "Share PDF"
+- takeScreenshot: en-pdf-preview
 - tapOn: "‹ Done"
+- stopRecording
 - stopApp

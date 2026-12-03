@@ -1,6 +1,5 @@
 appId: ${APP_ID}
-name: Onboarding, operator role, and assessment entry points
-# Run on iOS simulator only. Maestro 2.11 does not support physical iOS devices.
+name: Onboarding, operator role, and assessment entry points (Korean default)
 tags:
   - ios-simulator-only
   - onboarding
@@ -8,51 +7,50 @@ tags:
 ---
 - launchApp:
     clearState: true
-- startRecording: onboarding-assessment-entry
-- assertVisible: "This app does not diagnose scoliosis or replace a clinician’s examination."
-- takeScreenshot: onboarding-before-acknowledgment
-- assertNotVisible: "Before you begin"
+- assertVisible: "시작하기 전에"
+- assertVisible: "이 앱은 척추측만증을 진단하거나 의료 전문가의 검사를 대신하지 않습니다."
 - assertVisible:
-    text: Continue
+    text: 계속
     enabled: false
-- tapOn: "I understand this is not a medical diagnosis."
+- tapOn: "이 결과가 의학적 진단이 아님을 이해합니다."
 - assertVisible:
-    text: Continue
+    text: 계속
     enabled: true
-- tapOn: Continue
-- assertVisible: "Two people: one person being assessed and an operator holding the phone"
-- assertVisible: "An operator guides each step"
-- takeScreenshot: onboarding-after-operator-role
-- tapOn: Continue
-- assertVisible: "Standing photo"
-- assertVisible: "Start assessment"
-- takeScreenshot: home-after-onboarding
-- tapOn: Start assessment
-- assertVisible: "2 people required"
-- tapOn: ".*Close"
-- tapOn: "Keep assessing"
-- assertVisible: "2 people required"
-- tapOn: ".*Close"
-- tapOn: Leave
-- assertVisible: "Start assessment"
-- tapOn: ".*Analysis"
-- assertVisible: "No observations yet"
-- takeScreenshot: analysis-empty-after-onboarding
-- tapOn: Start assessment
-- assertVisible: "2 people required"
-- tapOn: ".*Close"
-- tapOn: Leave
-- assertVisible: "No observations yet"
-- tapOn: ".*Report"
-- assertVisible: "No report yet"
-- takeScreenshot: report-empty-after-onboarding
-- tapOn: Start assessment
-- assertVisible: "2 people required"
-- tapOn: ".*Close"
-- tapOn: Leave
-- assertVisible: "No report yet"
-- tapOn: ".*Settings"
-- assertVisible: "On this device"
-- assertVisible: "Photos and observations stay on this device. Reports leave it only when you share them. No account or app sync; device backups may include saved data."
-- takeScreenshot: settings-local-data-copy
-- stopRecording
+- tapOn: 계속
+- assertVisible: "검사 대상자와 휴대전화를 든 진행자 두 사람"
+- assertVisible: "진행자가 각 단계를 안내합니다"
+- assertVisible: "검사 대상자"
+- assertVisible: "진행자"
+- takeScreenshot: onboarding-after-operator-role-ko
+- tapOn: 계속
+- assertVisible: "새 검사"
+- waitForAnimationToEnd
+- tapOn: "새 검사"
+- assertVisible: "두 명이 필요합니다"
+- tapOn: ".*닫기"
+- assertVisible: "검사를 종료할까요?"
+- tapOn: "검사 계속하기"
+- tapOn: ".*닫기"
+- assertVisible: "검사를 종료할까요?"
+- tapOn: 종료
+- assertVisible: "새 검사"
+- tapOn: "분석"
+- assertVisible: "관찰 내용이 없습니다"
+- assertVisible: "검사 시작"
+- tapOn: "검사 시작"
+- assertVisible: "두 명이 필요합니다"
+- tapOn: ".*닫기"
+- tapOn: 종료
+- assertVisible: "관찰 내용이 없습니다"
+- tapOn: "보고서"
+- assertVisible: "보고서가 없습니다"
+- assertVisible: "검사 시작"
+- tapOn: "검사 시작"
+- assertVisible: "두 명이 필요합니다"
+- tapOn: ".*닫기"
+- tapOn: 종료
+- assertVisible: "보고서가 없습니다"
+- tapOn: "설정"
+- assertVisible: "이 기기에 저장됨"
+- assertVisible: ".*사진과 관찰 내용은 이 기기에 저장됩니다.*보고서는 공유할 때만 기기 밖으로 전송됩니다.*계정이나 앱 동기화는 사용하지 않습니다.*기기 백업에는 저장된 데이터가 포함될 수 있습니다.*"
+- takeScreenshot: settings-local-data-copy-ko

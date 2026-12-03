@@ -112,6 +112,7 @@ const en: Record<string, string> = {
   "All photo distances are percentages of the neck-to-lower-back reference length. Positive horizontal offset is to the person’s right. Positive height gap means the left shoulder-blade mark is higher. These are descriptive 2D observations, not clinical angles.": "All photo distances are percentages of the neck-to-lower-back reference length. Positive horizontal offset is to the person’s right. Positive height gap means the left shoulder-blade mark is higher. These are descriptive 2D observations, not clinical angles.",
   "Separate phone-inclinometer readings in degrees. Positive values indicate the person’s left side is higher. Phone placement, calibration and body position affect results. No Cobb angle is estimated.": "Separate phone-inclinometer readings in degrees. Positive values indicate the person’s left side is higher. Phone placement, calibration and body position affect results. No Cobb angle is estimated.",
   "This report records local observations. It does not diagnose scoliosis or replace an examination by a qualified clinician. No clinical severity classification is assigned.": "This report records local observations. It does not diagnose scoliosis or replace an examination by a qualified clinician. No clinical severity classification is assigned.",
+  "Start assessment": "Start assessment", "Browse movement videos": "Browse movement videos",
 };
 
 const ko: Record<string, string> = {
@@ -158,6 +159,7 @@ const ko: Record<string, string> = {
   "Flash unavailable": "플래시 사용 불가", "Flash off": "플래시 끔", "Flash on": "플래시 켬", "Flash {{state}}": "플래시 {{state}}",
   "All photo distances are percentages of the neck-to-lower-back reference length. Positive horizontal offset is to the person’s right. Positive height gap means the left shoulder-blade mark is higher. These are descriptive 2D observations, not clinical angles.": "사진의 모든 거리는 목부터 허리 아래까지의 기준 길이에 대한 비율입니다. 좌우 편차 양수는 검사 대상자의 오른쪽을 뜻합니다. 높이 차이 양수는 왼쪽 어깨뼈 표시가 더 높다는 뜻입니다. 이는 2D 관찰값이며 임상 각도가 아닙니다.",
   "Separate phone-inclinometer readings in degrees. Positive values indicate the person’s left side is higher. Phone placement, calibration and body position affect results. No Cobb angle is estimated.": "휴대전화 경사계로 별도 측정한 값(도)입니다. 양수는 검사 대상자의 왼쪽이 더 높음을 나타냅니다. 휴대전화 위치, 보정 및 자세에 따라 결과가 달라집니다. 콥스 각도를 추정하지 않습니다.", "This report records local observations. It does not diagnose scoliosis or replace an examination by a qualified clinician. No clinical severity classification is assigned.": "이 보고서는 기기 내 관찰 내용을 기록합니다. 척추측만증을 진단하거나 의료 전문가의 검사를 대신하지 않으며 임상 중증도를 분류하지 않습니다.",
+  "Start assessment": "검사 시작", "Browse movement videos": "운동 영상 보기",
 };
 
 void i18n.use(initReactI18next).init({

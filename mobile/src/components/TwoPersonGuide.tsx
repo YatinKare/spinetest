@@ -1,13 +1,15 @@
 import React from "react";
 import { Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import Svg, { Circle, Line, Path, Rect } from "react-native-svg";
 import { colors, styles } from "../theme";
 
 export function TwoPersonGuide() {
+  const { t } = useTranslation();
   return (
     <View
       accessibilityRole="image"
-      accessibilityLabel="Two people: one person being assessed and an operator holding the phone"
+      accessibilityLabel={t("Two people: one person being assessed and an operator holding the phone")}
       style={{
         borderRadius: 24,
         backgroundColor: colors.pale,
@@ -48,7 +50,7 @@ export function TwoPersonGuide() {
           <View style={{ height: 5, width: 30, borderRadius: 3, backgroundColor: colors.blue, marginBottom: 7 }} />
           <View style={{ minHeight: 36, justifyContent: "center" }}>
             <View style={{ width: 110 }}>
-              <Label>Person being assessed</Label>
+              <Label>{t("Person being assessed")}</Label>
             </View>
           </View>
         </View>
@@ -56,7 +58,7 @@ export function TwoPersonGuide() {
           <View style={{ height: 5, width: 30, borderRadius: 3, backgroundColor: colors.navy, marginBottom: 7 }} />
           <View style={{ minHeight: 36, justifyContent: "center" }}>
             <View style={{ width: 110 }}>
-              <Label>Operator</Label>
+              <Label>{t("Operator")}</Label>
             </View>
           </View>
         </View>
