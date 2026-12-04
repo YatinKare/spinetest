@@ -30,19 +30,18 @@ tags:
 - assertVisible: "Phone placement"
 - assertVisible: ".*Remove the case. Screen up, long edge across the back.*"
 - assertVisible: ".*Forward bend with knees straight and hands together.*"
-- assertVisible: "Upper thoracic"
-- assertVisible: "Main thoracic"
-- assertVisible: "Lumbar"
+- assertVisible: "Thoracic \\(T1–T12\\)"
+- assertVisible: "Lumbar \\(L1–L5\\)"
 - waitForAnimationToEnd:
     timeout: 3500
 - repeat:
     times: 8
     commands:
-      - assertVisible: "Lumbar"
+      - assertVisible: "Lumbar \\(L1–L5\\)"
 - repeat:
     times: 8
     commands:
-      - assertVisible: "Upper thoracic"
+      - assertVisible: "Thoracic \\(T1–T12\\)"
 - takeScreenshot: forward-bend-atr-instructions-en
 - stopRecording
 # Stop before calibration starts; no simulated sensor readings are produced.

@@ -97,7 +97,7 @@ def fixture(photo_only: bool = False) -> dict:
     ident = "1796212800000-e2efixture"
     captured = FIXTURE_DATE
     rotation = {}
-    for region, degrees in (() if photo_only else (("upperThoracic", -7.4), ("mainThoracic", 3.2), ("lumbar", 2.6))):
+    for region, degrees in (() if photo_only else (("thoracic", -7.4), ("lumbar", 2.6))):
         rotation[region] = {
             "region": region,
             "degrees": degrees,
@@ -124,7 +124,7 @@ def fixture(photo_only: bool = False) -> dict:
         "scapulaDistanceDifference": abs(distance(left) - distance(right)) / length * 100,
     }
     return {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "id": ident,
         "createdAt": captured,
         "photo": {"filename": f"{ident}.jpg", "width": WIDTH, "height": HEIGHT, "points": POINTS, "metrics": metrics},

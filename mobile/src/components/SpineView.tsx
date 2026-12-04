@@ -16,7 +16,7 @@ const shade = (selected: boolean, light: number, regional: boolean) => {
 
 export function SpineView({ assessment }: { assessment: Assessment }) {
   const { t } = useTranslation();
-  const [selected, setSelected] = useState<Region>(() => regions.find((region) => regionalDegrees(assessment, region) !== null) ?? "upperThoracic");
+  const [selected, setSelected] = useState<Region>(() => regions.find((region) => regionalDegrees(assessment, region) !== null) ?? "thoracic");
   const [rotation, setRotation] = useState(initialRotation);
   const [width, setWidth] = useState(0);
   const rotationRef = useRef(rotation);
@@ -43,7 +43,7 @@ export function SpineView({ assessment }: { assessment: Assessment }) {
     if (nearest && nearest.distance <= 32) setSelected(nearest.region);
     // Labels are also direct regional targets.
     if (x >= 204 && x <= 338) {
-      const index = [88, 168, 247].findIndex((labelY) => Math.abs(labelY - y) <= 26);
+      const index = [128, 247].findIndex((labelY) => Math.abs(labelY - y) <= 26);
       if (index >= 0) setSelected(regions[index]!);
     }
   });
@@ -76,7 +76,7 @@ export function SpineView({ assessment }: { assessment: Assessment }) {
             {regions.map((region, index) => {
               const anchors = geometry.anchors.filter((anchor) => anchor.region === region);
               const anchor = anchors[Math.floor(anchors.length / 2)]!;
-              const y = [88, 168, 247][index]!;
+              const y = [128, 247][index]!;
               const reading = regionalDegrees(assessment, region);
               const color = selected === region ? colors.blue : colors.muted;
               return (

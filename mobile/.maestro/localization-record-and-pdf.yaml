@@ -14,7 +14,7 @@ appId: org.spinetest
 - tapOn: "Analysis"
 - assertVisible: "Analysis"
 - scroll
-- assertVisible: "Upper thoracic"
+- assertVisible: "Thoracic \\(T1–T12\\)"
 - assertVisible: "7.4°"
 - assertVisible: "Right side higher"
 - assertVisible: "3.2°"

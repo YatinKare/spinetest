@@ -48,12 +48,11 @@ export type PhotoMetrics = {
   rightScapulaDistance: number;
   scapulaDistanceDifference: number;
 };
-export const regions = ["upperThoracic", "mainThoracic", "lumbar"] as const;
+export const regions = ["thoracic", "lumbar"] as const;
 export type Region = (typeof regions)[number];
 export const regionLabels: Record<Region, string> = {
-  upperThoracic: "Upper thoracic",
-  mainThoracic: "Main thoracic",
-  lumbar: "Lumbar",
+  thoracic: "Thoracic (T1–T12)",
+  lumbar: "Lumbar (L1–L5)",
 };
 export type RotationReading = {
   region: Region;
@@ -64,7 +63,7 @@ export type RotationReading = {
   rangeDegrees: number;
 };
 export type Assessment = {
-  schemaVersion: 1;
+  schemaVersion: 2;
   id: string;
   createdAt: string;
   photo: ImageSize & {
@@ -85,3 +84,28 @@ export const metricLabels: Record<keyof PhotoMetrics, string> = {
   rightScapulaDistance: "Right shoulder-blade distance",
   scapulaDistanceDifference: "Difference in shoulder-blade distances",
 };
+
+/** Storage v1 used three regions. Preserve the largest signed thoracic observation
+ * by magnitude, including its original capture/calibration metadata. No new
+ * observation is inferred for a missing zone. The storage key stays unchanged. */
+export function migrateAssessment(value: unknown): Assessment {
+  const item = value as Omit<Assessment, "schemaVersion" | "rotation"> & { schemaVersion: number; rotation: Record<string, RotationReading> };
+  if (!item || ![1, 2].includes(item.schemaVersion) || !item.rotation || typeof item.rotation !== "object" || Array.isArray(item.rotation))
+    throw new Error("Saved assessment data could not be read.");
+  const allowed: readonly string[] = item.schemaVersion === 1 ? ["upperThoracic", "mainThoracic", "lumbar"] : regions;
+  for (const [region, reading] of Object.entries(item.rotation)) {
+    if (!allowed.includes(region) || !reading || reading.region !== region ||
+        !Number.isFinite(reading.degrees) || !Number.isFinite(reading.calibrationDegrees))
+      throw new Error("Saved assessment data could not be read.");
+  }
+  if (item.schemaVersion === 2) return { ...item, schemaVersion: 2 };
+  const candidates = [item.rotation.mainThoracic, item.rotation.upperThoracic].filter((r): r is RotationReading => Boolean(r));
+  const thoracic = candidates.sort((a, b) => Math.abs(b.degrees) - Math.abs(a.degrees))[0];
+  return {
+    ...item, schemaVersion: 2,
+    rotation: {
+      ...(thoracic ? { thoracic: { ...thoracic, region: "thoracic" as const } } : {}),
+      ...(item.rotation.lumbar ? { lumbar: item.rotation.lumbar } : {}),
+    },
+  };
+}

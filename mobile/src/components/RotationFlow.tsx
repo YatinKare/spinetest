@@ -9,12 +9,18 @@ import {
   regionLabels,
   regions,
 } from "../domain/assessment";
-import { fusedTilt, RepositionGate, SteadyCapture } from "../domain/motion";
+import {
+  fusedTilt, RepositionGate, SteadyCapture,
+  CALIBRATION_ACCELERATION_CAP, READING_ACCELERATION_CAP, ROTATION_SPEED_CAP,
+  CALIBRATION_CROSS_TILT_CAP, READING_CROSS_TILT_CAP,
+  CALIBRATION_ANGLE_CAP, READING_ANGLE_CAP,
+} from "../domain/motion";
+import { combineReadings, READINGS_PER_ZONE } from "../domain/repeatReadings";
 import { colors, styles } from "../theme";
 import { ForwardBendGuide } from "./ForwardBendGuide";
 import { BottomAction, Button, Header } from "./UI";
 
-type Phase = "intro" | "calibration" | "reposition" | "reading" | "done";
+type Phase = "intro" | "calibration" | "reposition" | "reading";
 
 async function motionAvailable() {
   let timeout: ReturnType<typeof setTimeout> | undefined;
@@ -65,6 +71,10 @@ export function RotationFlow({
   const lastEvent = useRef(0),
     saving = useRef(false),
     saveRef = useRef(onSave);
+  const repeated = useRef<RotationReading[]>([]);
+  const [readingNumber, setReadingNumber] = useState(1);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   const pendingReading = useRef<RotationReading | null>(null);
   const mounted = useRef(true);
   const starting = useRef(false);
@@ -103,17 +113,23 @@ export function RotationFlow({
     };
   }, []);
   async function persistReading(reading: RotationReading) {
+    if (saving.current) return;
     setBusy(true);
     saving.current = true;
     try {
       await saveRef.current(reading);
+      if (!mounted.current) return;
       pendingReading.current = null;
       void Haptics.notificationAsync(
         Haptics.NotificationFeedbackType.Success,
       ).catch(() => {});
       const next = regionRef.current + 1;
-      if (next >= regions.length) changePhase("done");
-      else {
+      repeated.current = [];
+      setReadingNumber(1);
+      if (next >= regions.length) {
+        subscription.current?.remove();
+        closeRef.current();
+      } else {
         gate.current = new RepositionGate(
           reading.degrees + calibration.current,
         );
@@ -156,7 +172,7 @@ export function RotationFlow({
       DeviceMotion.setUpdateInterval(50);
       subscription.current = DeviceMotion.addListener((event) => {
         lastEvent.current = Date.now();
-        if (AppState.currentState !== "active" || saving.current) return;
+        if (AppState.currentState !== "active" || saving.current || pendingReading.current) return;
         const sample =
           event.acceleration && event.rotationRate
             ? fusedTilt({
@@ -188,14 +204,14 @@ export function RotationFlow({
           !sample
             ? "Keep the screen facing up"
             : Math.abs(sample.crossTilt) >
-                (currentPhase === "calibration" ? 5 : 12)
+                (currentPhase === "calibration" ? CALIBRATION_CROSS_TILT_CAP : READING_CROSS_TILT_CAP)
               ? "Keep the long edge across the back"
               : Math.abs(sample.degrees) >
-                  (currentPhase === "calibration" ? 5 : 45)
+                  (currentPhase === "calibration" ? CALIBRATION_ANGLE_CAP : READING_ANGLE_CAP)
                 ? currentPhase === "calibration"
                   ? "Use a level surface"
                   : "Check the phone’s placement"
-                : sample.acceleration > 0.2 || sample.rotationSpeed > 2
+                : sample.acceleration > (currentPhase === "calibration" ? CALIBRATION_ACCELERATION_CAP : READING_ACCELERATION_CAP) || sample.rotationSpeed > ROTATION_SPEED_CAP
                   ? "Let the phone settle"
                   : "Keep steady · automatic capture",
         );
@@ -228,7 +244,20 @@ export function RotationFlow({
             stableForMs: state.result.stableForMs,
             rangeDegrees: state.result.rangeDegrees,
           };
-          void persistReading(reading);
+          repeated.current.push(reading);
+          void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+          if (repeated.current.length === READINGS_PER_ZONE) {
+            const combined = combineReadings(repeated.current);
+            if (combined) {
+              void persistReading(combined);
+              return;
+            }
+            repeated.current = [];
+            setError("Let's try that reading again");
+          }
+          setReadingNumber(repeated.current.length + 1);
+          gate.current = new RepositionGate(state.result.degrees);
+          changePhase("reposition");
         }
       });
       setSensorStarted(true);
@@ -243,7 +272,7 @@ export function RotationFlow({
   const region = regions[regionIndex]!;
   return (
     <View style={styles.screen}>
-      <Header title={t("Trunk rotation")} onBack={onClose} backLabel={t("Done")} />
+      <Header title={t("Trunk rotation")} onBack={onClose} backDisabled={busy} backLabel={t("Done")} />
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.eyebrow}>{t("TRUNK ROTATION")}</Text>
         <Text style={styles.title}>
@@ -251,9 +280,7 @@ export function RotationFlow({
             ? t("2 people required")
             : phase === "calibration"
               ? t("Calibrate on a level surface")
-              : phase === "done"
-                ? t("Three regions recorded")
-                : t(regionLabels[region])}
+              : t(regionLabels[region])}
         </Text>
         {phase === "intro" && (
           <>
@@ -290,20 +317,23 @@ export function RotationFlow({
             </Text>
           </>
         )}
+        {(phase === "reading" || phase === "reposition") && (
+          <Text accessibilityLiveRegion="polite" style={styles.subtitle}>
+            {t("Reading {{current}}/3 · take 3 readings in this zone", { current: readingNumber })}
+          </Text>
+        )}
         {phase === "reposition" && (
           <>
             <ForwardBendGuide region={region} />
             <View style={styles.card}>
               <Text style={styles.h2}>{t("Lift, then reposition")}</Text>
               <Text style={styles.body}>
-                {t("Lift and tilt the phone away from its last position, then move to the {{region}} region.", { region: t(regionLabels[region]).toLowerCase() })}
+                {t("Lift and tilt the phone away from its last position, then place it in the {{region}} zone.", { region: t(regionLabels[region]).toLowerCase() })}
               </Text>
               <Text style={styles.body}>
-                {region === "upperThoracic"
-                  ? t("Place across the upper back, below the base of the neck.")
-                  : region === "mainThoracic"
-                    ? t("Move down to the middle of the rib cage.")
-                    : t("Move below the rib cage, above the pelvis.")}
+                {t(region === "thoracic"
+                  ? "Thoracic T1–T12: place at the most prominent rib hump."
+                  : "Lumbar L1–L5: place at the most prominent lumbar muscle prominence.")}
               </Text>
               <Text style={styles.small}>
                 {t("Recording starts automatically after repositioning. No tap needed.")}
@@ -359,11 +389,6 @@ export function RotationFlow({
             </Text>
           </View>
         )}
-        {phase === "done" && (
-          <Text style={styles.subtitle}>
-            {t("Standing alignment and trunk rotation are now recorded separately. Review the observations or create a report.")}
-          </Text>
-        )}
       </ScrollView>
       {!!error && (
         <View style={{ paddingHorizontal: 22, paddingBottom: 8, gap: 10 }}>
@@ -393,9 +418,6 @@ export function RotationFlow({
           onPress={() => void start()}
           busy={busy}
         />
-      )}
-      {phase === "done" && (
-        <BottomAction label={t("Review assessment")} onPress={onClose} />
       )}
       {sensorStarted && phase === "reading" && (
         <Text

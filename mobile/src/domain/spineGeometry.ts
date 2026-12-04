@@ -22,7 +22,7 @@ function prism(outline: readonly [number, number][], y: number, height: number, 
 for (let index = 0; index < 24; index++) {
   const y = -122 + index * 9;
   const z = 5 * Math.sin((index / 23) * Math.PI * 2);
-  const region: Region | undefined = index < 7 ? undefined : index < 12 ? "upperThoracic" : index < 19 ? "mainThoracic" : "lumbar";
+  const region: Region | undefined = index < 7 ? undefined : index < 19 ? "thoracic" : "lumbar";
   const width = index < 7 ? 7.5 : 9 + (index - 7) * 0.32;
   const ring = Array.from({ length: 8 }, (_, i): [number, number] => {
     const angle = (i / 8) * Math.PI * 2;

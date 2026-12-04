@@ -216,20 +216,15 @@ function SceneModel({
 }
 
 const regionNodeName: Record<Region, string> = {
-  upperThoracic: "upper-thoracic",
-  mainThoracic: "main-thoracic",
+  thoracic: "thoracic",
   lumbar: "lumbar",
 };
-const regionOrder: Region[] = ["upperThoracic", "mainThoracic", "lumbar"];
+const regionOrder: Region[] = ["thoracic", "lumbar"];
 const phonePlacement: Record<Region, {
   position: [number, number, number];
   rotation: [number, number, number, number];
 }> = {
-  upperThoracic: {
-    position: [0, 0.44418, -0.00821411],
-    rotation: [0, 1, 0, 0],
-  },
-  mainThoracic: {
+  thoracic: {
     position: [0, 0.0736, -0.1436914],
     rotation: [0, 1, 0, 0],
   },

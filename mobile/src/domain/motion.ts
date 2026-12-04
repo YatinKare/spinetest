@@ -36,6 +36,16 @@ export function fusedTilt(input: MotionInput): TiltSample | null {
   };
 }
 export const STABLE_MS = 2000;
+export const MIN_STABLE_SAMPLES = 25;
+export const READING_RANGE_DEGREES = 2.0;
+export const READING_ACCELERATION_CAP = 0.6;
+export const CALIBRATION_RANGE_DEGREES = 0.8;
+export const CALIBRATION_ACCELERATION_CAP = 0.2;
+export const ROTATION_SPEED_CAP = 2;
+export const CALIBRATION_CROSS_TILT_CAP = 5;
+export const READING_CROSS_TILT_CAP = 12;
+export const CALIBRATION_ANGLE_CAP = 5;
+export const READING_ANGLE_CAP = 45;
 export class SteadyCapture {
   private samples: TiltSample[] = [];
   private captured = false;
@@ -53,10 +63,10 @@ export class SteadyCapture {
     if (this.captured) return { progress: 1 };
     if (
       !sample ||
-      sample.acceleration > 0.2 ||
-      sample.rotationSpeed > 2 ||
-      Math.abs(sample.crossTilt) > (calibration ? 5 : 12) ||
-      Math.abs(sample.degrees) > (calibration ? 5 : 45)
+      sample.acceleration > (calibration ? CALIBRATION_ACCELERATION_CAP : READING_ACCELERATION_CAP) ||
+      sample.rotationSpeed > ROTATION_SPEED_CAP ||
+      Math.abs(sample.crossTilt) > (calibration ? CALIBRATION_CROSS_TILT_CAP : READING_CROSS_TILT_CAP) ||
+      Math.abs(sample.degrees) > (calibration ? CALIBRATION_ANGLE_CAP : READING_ANGLE_CAP)
     ) {
       this.samples = [];
       return { progress: 0 };
@@ -68,12 +78,12 @@ export class SteadyCapture {
     const values = this.samples.map((s) => s.degrees);
     let min = Math.min(...values),
       max = Math.max(...values);
-    if (max - min > 0.8) {
+    if (max - min > (calibration ? CALIBRATION_RANGE_DEGREES : READING_RANGE_DEGREES)) {
       this.samples = [sample];
       min = max = sample.degrees;
     }
     const elapsed = sample.at - this.samples[0]!.at;
-    if (elapsed < STABLE_MS || this.samples.length < 25)
+    if (elapsed < STABLE_MS || this.samples.length < MIN_STABLE_SAMPLES)
       return { progress: Math.min(1, elapsed / STABLE_MS) };
     this.captured = true;
     return {

@@ -129,6 +129,15 @@ def append_phone(d,binary,anchor):
  box(0,0.0,0,0.284,0.124,0.016,case_mat)
  # Inset upper face is visually legible; phone lies lengthwise across back.
  box(0,0.0,0.0084,0.258,0.106,0.0008,screen_mat)
+ # Broad two-zone surface bands use separate materials for selection.
+ for name, y, h in [('thoracic', 0.25, 0.40), ('lumbar', -0.20, 0.22)]:
+  mat=add_mat(name+' zone',[0.62,0.66,0.65,1],0.8)
+  start=len(d['nodes'])
+  box(0,y,-0.05,0.16,h,0.006,mat)
+  d['nodes'][start]['name']=name
+  d['nodes'][anchor]['children'].remove(start)
+  spine=node_index(d,'spine_03')
+  d['nodes'][spine].setdefault('children',[]).append(start)
  return binary
 
 def hierarchy(d):
@@ -155,8 +164,7 @@ def phone_anchor_placements(d, rotations):
  spine=names['spine_03']; spine_pos,spine_q=fk(spine); spine_scale=parent_scale[spine]
  inverse_spine=qinv(spine_q)
  source={
-  'upperThoracic':('spine_03',[0,0.44418,-0.01750]),
-  'mainThoracic':('spine_03',[0,0.07360,-0.14995]),
+  'thoracic':('spine_03',[0,0.07360,-0.14995]),
   'lumbar':('spine_01',[0,0.00834,-0.05750]),
  }
  result={}
