@@ -1,0 +1,33 @@
+appId: org.spinetest
+name: Alignment axes and landmark explanations (Korean)
+tags:
+  - ios-simulator-only
+  - alignment-plot
+  - korean
+---
+- launchApp:
+    clearState: false
+- waitForAnimationToEnd
+- tapOn: "Settings"
+- tapOn: "한국어"
+- waitForAnimationToEnd
+- tapOn: "분석"
+- assertVisible: "분석"
+- assertVisible: "기준점 다섯 곳을 표시했습니다. 가로축은 검사 대상자의 왼쪽에서 오른쪽으로 향하는 사진 좌표(목-허리 아래 기준 길이 대비 %)이며 눈금은 −40, −20, 0, +20, +40입니다. 가로 0은 목과 허리 아래 표시의 중간입니다. 세로축은 목 아래부터 내려가는 사진 좌표(기준 길이 대비 %)이며 눈금은 0, 50, 100입니다. 점선은 목과 허리 아래를 연결합니다."
+- assertVisible: "좌우 0은 목과 허리 아래 표시의 중간이며, 위아래 0은 목 아래입니다. 값은 해당 기준 길이에 대한 사진 좌표 비율입니다."
+- assertNotVisible: "후면"
+- assertNotVisible: "기준점을 눌러 확인하세요. 점선은 목부터 허리 아래까지의 기준선입니다."
+- takeScreenshot: alignment-before-selection-ko
+- startRecording: alignment-point-explanation-ko
+- tapOn: "기준점 1: 목 아래"
+- assertVisible: "목 아래 설명 보기"
+- tapOn: "목 아래 설명 보기"
+- assertVisible: "점선 목-허리 아래 기준선의 위쪽 끝을 이루는 척추 표시입니다."
+- tapOn: "기준점 설명 닫기"
+- assertNotVisible: "점선 목-허리 아래 기준선의 위쪽 끝을 이루는 척추 표시입니다."
+- tapOn: "기준점 4: 왼쪽 어깨뼈"
+- assertVisible: "왼쪽 어깨뼈 설명 보기"
+- tapOn: "왼쪽 어깨뼈 설명 보기"
+- assertVisible: "검사 대상자의 왼쪽 어깨뼈 아래끝입니다. 사진에서 높이와 척추 기준선까지의 거리를 오른쪽 표시와 비교할 수 있습니다."
+- takeScreenshot: alignment-after-explanation-ko
+- stopRecording
