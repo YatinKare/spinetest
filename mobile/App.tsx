@@ -197,11 +197,14 @@ function MobileApp() {
             {t("SpineTest")}
           </Text>
           <LanguagePicker language={i18n.language.startsWith("en") ? "en" : "ko"} onChange={setPreferredLanguage} />
-          <Text style={styles.title}>{t(helper ? "An operator guides each step" : "Before you begin")}</Text>
+          {helper && (
+            <Text style={styles.title}>
+              {t("An operator guides each step")}
+            </Text>
+          )}
           {helper ? (
             <>
               <TwoPersonGuide />
-              <Text style={styles.h2}>{t("An operator guides each step")}</Text>
               <Text style={styles.body}>{t("Operator: read and explain each step, take the photo and position the phone.")}</Text>
             </>
           ) : (
@@ -293,17 +296,14 @@ function MobileApp() {
           <View
             style={[styles.card, { backgroundColor: colors.navy, padding: 24 }]}
           >
-            <Text style={{ color: "#B6C9FF", fontSize: 12, fontWeight: "600" }}>
-              {t("2 PEOPLE REQUIRED")}
-            </Text>
             <Text style={[styles.h2, { color: colors.white, fontSize: 26 }]}>
-              {t("Start with a standing photo")}
+              {t("Standing photo")}
             </Text>
             <Text style={[styles.body, { color: "#D5DFF6" }]}>
-              {t("An operator guides the photo, marks five landmarks and records trunk rotation.")}
+              {t("The participant faces away while the operator frames the back from neck to pelvis.")}
             </Text>
             <Button
-              label={t("New assessment")}
+              label={t("Start standing photo")}
               onPress={() => setFlow("standing")}
             />
           </View>
@@ -411,7 +411,7 @@ function MobileApp() {
               <Text style={{ color: colors.blue }}>{new Date(item.createdAt).toLocaleString(localeForLanguage(i18n.language), { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</Text>
             </Pressable>)}
           </ScrollView>}
-          <ReportScreen key={selected?.id ?? "empty"} assessment={selected} requestId={reportRequest} onRequestHandled={() => setReportRequest(0)} />
+          <ReportScreen key={selected?.id ?? "empty"} assessment={selected} requestId={reportRequest} onRequestHandled={() => setReportRequest(0)} onRotation={() => setFlow("rotation")} />
         </View>
       )}
       {tab === "Settings" && (
