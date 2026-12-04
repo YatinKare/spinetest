@@ -26,7 +26,7 @@ PY
 version=$(sed -n '1p' "$out/.manifest-values"); build=$(sed -n '2p' "$out/.manifest-values"); sha=$(sed -n '3p' "$out/.manifest-values")
 rm -f "$out/.manifest-values"
 [[ "$(git rev-parse HEAD)" == "$sha" ]] || { echo "Manifest SHA does not match checked-out HEAD" >&2; exit 1; }
-[[ "$(xcodebuild -version | awk '/Xcode/{print $2; exit}')" == "26.0.1" ]] || { echo "Xcode 26.0.1 is required" >&2; exit 1; }
+[[ "$(xcodebuild -version | awk '/^Xcode /{print $2}')" == "26.0.1" ]] || { echo "Xcode 26.0.1 is required" >&2; exit 1; }
 [[ "$(xcrun --sdk iphoneos --show-sdk-version)" == "26.0" ]] || { echo "iOS SDK 26.0 is required" >&2; exit 1; }
 [[ "$(node -p 'process.versions.node')" == "24.19.0" ]] || { echo "Node 24.19.0 is required" >&2; exit 1; }
 [[ "$(ruby -e 'print RUBY_VERSION')" == "3.3.6" ]] || { echo "Ruby 3.3.6 is required" >&2; exit 1; }
