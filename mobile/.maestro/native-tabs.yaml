@@ -7,12 +7,22 @@ tags:
 ---
 - launchApp:
     clearState: true
-- assertVisible: "시작하기 전에"
+- tapOn: "http://localhost:8081"
+- tapOn:
+    text: "Got it!"
+    optional: true
+- tapOn:
+    text: "Continue"
+    optional: true
+- tapOn:
+    text: "Close"
+    optional: true
+- assertNotVisible: "시작하기 전에"
 - tapOn: "이 결과가 의학적 진단이 아님을 이해합니다."
 - tapOn: "계속"
 - assertVisible: "진행자가 각 단계를 안내합니다"
 - tapOn: "계속"
-- assertVisible: "새 검사"
+- assertVisible: "선 자세 사진 시작"
 - waitForAnimationToEnd
 - tapOn: "분석"
 - startRecording: native-tabs-korean
@@ -28,5 +38,5 @@ tags:
 - assertVisible: "이 기기에 저장됨"
 - takeScreenshot: native-tabs-settings-ko
 - tapOn: "홈"
-- assertVisible: "새 검사"
+- assertVisible: "선 자세 사진 시작"
 - stopRecording

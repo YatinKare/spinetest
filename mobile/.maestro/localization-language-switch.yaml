@@ -1,19 +1,49 @@
 appId: org.spinetest
+name: Bilingual onboarding and Home copy with language persistence
 ---
 - launchApp:
     clearState: true
-- assertVisible: "시작하기 전에"
+- tapOn: "http://localhost:8081"
+- tapOn:
+    text: "Got it!"
+    optional: true
+- tapOn:
+    text: "Continue"
+    optional: true
+- tapOn:
+    text: "Close"
+    optional: true
+- assertNotVisible: "시작하기 전에"
+- assertVisible: "이 앱은 척추측만증을 진단하거나 의료 전문가의 검사를 대신하지 않습니다."
 - assertVisible: "한국어"
 - tapOn: "English"
-- assertVisible: "Before you begin"
+- assertNotVisible: "Before you begin"
+- assertVisible: "This app does not diagnose scoliosis or replace a clinician’s examination."
 - assertVisible: "I understand this is not a medical diagnosis."
 - tapOn: "한국어"
-- assertVisible: "시작하기 전에"
+- assertNotVisible: "시작하기 전에"
 - tapOn: "이 결과가 의학적 진단이 아님을 이해합니다."
 - tapOn: "계속"
 - assertVisible: "진행자가 각 단계를 안내합니다"
+- assertVisible: "진행자: 각 단계를 읽고 설명하며 사진을 촬영하고 휴대전화를 놓으세요."
 - tapOn: "계속"
-- waitForAnimationToEnd
+- assertVisible: "선 자세 사진"
+- assertVisible: "검사 대상자는 등을 보이고 서고, 진행자는 목부터 골반까지 화면에 담습니다."
+- assertVisible: "선 자세 사진 시작"
+- tapOn: "설정"
+- tapOn: "English"
+- assertVisible: "Settings"
+- tapOn: "Home"
+- assertVisible: "Standing photo"
+- assertVisible: "The participant faces away while the operator frames the back from neck to pelvis."
+- assertVisible: "Start standing photo"
+- assertNotVisible: "2 PEOPLE REQUIRED"
+- tapOn: "Settings"
+- tapOn: "한국어"
+- tapOn: "홈"
+- assertVisible: "선 자세 사진"
+- assertVisible: "검사 대상자는 등을 보이고 서고, 진행자는 목부터 골반까지 화면에 담습니다."
+- assertVisible: "선 자세 사진 시작"
 - tapOn: "분석"
 - tapOn: "설정"
 - assertVisible: "언어"

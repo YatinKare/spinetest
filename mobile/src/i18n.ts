@@ -5,7 +5,7 @@ import { initReactI18next } from "react-i18next";
 // Domain identifiers and saved assessment data never use these labels as keys.
 const en: Record<string, string> = {
   "Could not save language": "Could not save language",
-  SpineTest: "SpineTest", "Before you begin": "Before you begin",
+  SpineTest: "SpineTest",
   "Language": "Language", "Begin calibration": "Begin calibration", "Regional rotation": "Regional rotation",
   "Standing photo and three trunk-rotation readings recorded": "Standing photo and three trunk-rotation readings recorded", "Standing photo recorded · trunk rotation incomplete": "Standing photo recorded · trunk rotation incomplete",
   "Standing alignment plot of five marked landmarks. Dashed line connects neck and lower back.": "Standing alignment plot of five marked landmarks. Dashed line connects neck and lower back.",
@@ -28,10 +28,9 @@ const en: Record<string, string> = {
   "Local data could not be opened. Retry before starting an assessment.": "Local data could not be opened. Retry before starting an assessment.",
   "Your acknowledgment could not be saved. Try again.": "Your acknowledgment could not be saved. Try again.",
   "Home": "Home", Analysis: "Analysis", Report: "Report", Settings: "Settings",
-  "POSTURE OBSERVATIONS": "POSTURE OBSERVATIONS", "2 PEOPLE REQUIRED": "2 PEOPLE REQUIRED",
-  "Start with a standing photo": "Start with a standing photo",
-  "An operator guides the photo, marks five landmarks and records trunk rotation.": "An operator guides the photo, marks five landmarks and records trunk rotation.",
-  "New assessment": "New assessment", "Latest assessment": "Latest assessment",
+  "POSTURE OBSERVATIONS": "POSTURE OBSERVATIONS",
+  "The participant faces away while the operator frames the back from neck to pelvis.": "The participant faces away while the operator frames the back from neck to pelvis.",
+  "Latest assessment": "Latest assessment",
   "Photo and trunk rotation recorded": "Photo and trunk rotation recorded",
   "Photo recorded · add trunk rotation": "Photo recorded · add trunk rotation",
   "View observations": "View observations", "Video library": "Video library",
@@ -112,12 +111,12 @@ const en: Record<string, string> = {
   "All photo distances are percentages of the neck-to-lower-back reference length. Positive horizontal offset is to the person’s right. Positive height gap means the left shoulder-blade mark is higher. These are descriptive 2D observations, not clinical angles.": "All photo distances are percentages of the neck-to-lower-back reference length. Positive horizontal offset is to the person’s right. Positive height gap means the left shoulder-blade mark is higher. These are descriptive 2D observations, not clinical angles.",
   "Separate phone-inclinometer readings in degrees. Positive values indicate the person’s left side is higher. Phone placement, calibration and body position affect results. No Cobb angle is estimated.": "Separate phone-inclinometer readings in degrees. Positive values indicate the person’s left side is higher. Phone placement, calibration and body position affect results. No Cobb angle is estimated.",
   "This report records local observations. It does not diagnose scoliosis or replace an examination by a qualified clinician. No clinical severity classification is assigned.": "This report records local observations. It does not diagnose scoliosis or replace an examination by a qualified clinician. No clinical severity classification is assigned.",
-  "Start assessment": "Start assessment", "Browse movement videos": "Browse movement videos",
+  "Start assessment": "Start assessment", "Start standing photo": "Start standing photo", "Browse movement videos": "Browse movement videos",
 };
 
 const ko: Record<string, string> = {
   "Could not save language": "언어 설정을 저장하지 못했습니다",
-  "Before you begin": "시작하기 전에", "An operator guides each step": "진행자가 각 단계를 안내합니다",
+  "An operator guides each step": "진행자가 각 단계를 안내합니다",
   Language: "언어", "Begin calibration": "보정 시작", "Regional rotation": "부위별 회전",
   "Standing photo and three trunk-rotation readings recorded": "선 자세 사진과 세 부위 몸통 회전이 기록되었습니다", "Standing photo recorded · trunk rotation incomplete": "선 자세 사진 기록 완료 · 몸통 회전 미완료",
   "Standing alignment plot of five marked landmarks. Dashed line connects neck and lower back.": "기준점 다섯 곳을 표시한 선 자세 정렬 도표입니다. 점선은 목과 허리를 연결합니다.",
@@ -138,8 +137,8 @@ const ko: Record<string, string> = {
   "I understand this is not a medical diagnosis.": "이 결과가 의학적 진단이 아님을 이해합니다.", Continue: "계속", Retry: "다시 시도", "Delete local data": "기기 데이터 삭제",
   "Local data could not be opened. Retry before starting an assessment.": "기기 데이터를 열 수 없습니다. 검사를 시작하기 전에 다시 시도하세요.", "Your acknowledgment could not be saved. Try again.": "확인 내용을 저장하지 못했습니다. 다시 시도하세요.",
   Home: "홈", Analysis: "분석", Report: "보고서", Settings: "설정", "POSTURE OBSERVATIONS": "자세 관찰",
-  "2 PEOPLE REQUIRED": "두 명이 필요합니다", "Start with a standing photo": "선 자세 사진부터 시작하세요", "An operator guides the photo, marks five landmarks and records trunk rotation.": "진행자가 사진 촬영을 안내하고 기준점 다섯 곳을 표시한 뒤 몸통 회전을 기록합니다.",
-  "New assessment": "새 검사", "Latest assessment": "최근 검사", "Photo and trunk rotation recorded": "사진과 몸통 회전 기록 완료", "Photo recorded · add trunk rotation": "사진 기록 완료 · 몸통 회전을 추가하세요", "View observations": "관찰 결과 보기",
+  "The participant faces away while the operator frames the back from neck to pelvis.": "검사 대상자는 등을 보이고 서고, 진행자는 목부터 골반까지 화면에 담습니다.",
+  "Latest assessment": "최근 검사", "Photo and trunk rotation recorded": "사진과 몸통 회전 기록 완료", "Photo recorded · add trunk rotation": "사진 기록 완료 · 몸통 회전을 추가하세요", "View observations": "관찰 결과 보기",
   "Video library": "운동 영상", "View all 4 →": "모두 보기 4 →", "Movement videos": "동작 영상", "Four videos · open in YouTube": "영상 4개 · YouTube에서 열기", "Photos and observations stay on this device. Reports leave it only when you share them.": "사진과 관찰 내용은 이 기기에 저장됩니다. 보고서는 공유할 때만 기기 밖으로 전송됩니다.",
   "No observations yet": "관찰 내용이 없습니다", "Start an assessment on Home. Your standing photo comes first.": "홈에서 검사를 시작하세요. 먼저 선 자세 사진을 촬영합니다.", "On this device": "이 기기에 저장됨", "{{count}} local assessment": "검사 {{count}}건", "{{count}} local assessments": "검사 {{count}}건",
   "No account or app sync. Device backups may include saved data.": "계정이나 앱 동기화는 사용하지 않습니다. 기기 백업에는 저장된 데이터가 포함될 수 있습니다.", "Delete local assessments": "기기 검사 기록 삭제", "Before you start": "시작하기 전에", "Use a second person as the operator. Instructions appear before every assessment.": "다른 한 사람이 진행을 맡아주세요. 매 검사 전에 안내가 표시됩니다.", "These observations do not diagnose scoliosis. Discuss symptoms or concerns with a qualified clinician.": "이 관찰 내용은 척추측만증을 진단하지 않습니다. 증상이나 걱정되는 점은 의료 전문가와 상담하세요.",
@@ -159,7 +158,7 @@ const ko: Record<string, string> = {
   "Flash unavailable": "플래시 사용 불가", "Flash off": "플래시 끔", "Flash on": "플래시 켬", "Flash {{state}}": "플래시 {{state}}",
   "All photo distances are percentages of the neck-to-lower-back reference length. Positive horizontal offset is to the person’s right. Positive height gap means the left shoulder-blade mark is higher. These are descriptive 2D observations, not clinical angles.": "사진의 모든 거리는 목부터 허리 아래까지의 기준 길이에 대한 비율입니다. 좌우 편차 양수는 검사 대상자의 오른쪽을 뜻합니다. 높이 차이 양수는 왼쪽 어깨뼈 표시가 더 높다는 뜻입니다. 이는 2D 관찰값이며 임상 각도가 아닙니다.",
   "Separate phone-inclinometer readings in degrees. Positive values indicate the person’s left side is higher. Phone placement, calibration and body position affect results. No Cobb angle is estimated.": "휴대전화 경사계로 별도 측정한 값(도)입니다. 양수는 검사 대상자의 왼쪽이 더 높음을 나타냅니다. 휴대전화 위치, 보정 및 자세에 따라 결과가 달라집니다. 콥스 각도를 추정하지 않습니다.", "This report records local observations. It does not diagnose scoliosis or replace an examination by a qualified clinician. No clinical severity classification is assigned.": "이 보고서는 기기 내 관찰 내용을 기록합니다. 척추측만증을 진단하거나 의료 전문가의 검사를 대신하지 않으며 임상 중증도를 분류하지 않습니다.",
-  "Start assessment": "검사 시작", "Browse movement videos": "운동 영상 보기",
+  "Start assessment": "검사 시작", "Start standing photo": "선 자세 사진 시작", "Browse movement videos": "운동 영상 보기",
 };
 
 void i18n.use(initReactI18next).init({
