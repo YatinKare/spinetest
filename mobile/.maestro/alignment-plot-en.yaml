@@ -8,8 +8,9 @@ tags:
 - launchApp:
     clearState: false
 - waitForAnimationToEnd
-- tapOn: "설정"
+- tapOn: "Settings|설정"
 - tapOn: "English"
+- waitForAnimationToEnd
 - tapOn: "Analysis"
 - assertVisible: "Analysis"
 - assertVisible: "Five marked landmarks. Horizontal photo offset runs from the person’s left to right, in percent of the neck-to-lower-back reference length, with ticks at −40, −20, 0, +20 and +40. Zero is the midpoint of the neck and lower-back marks. Vertical photo position runs down from the base of the neck in percent of reference length, with ticks at 0, 50 and 100. The dashed line connects the neck and lower back."
