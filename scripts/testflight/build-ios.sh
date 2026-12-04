@@ -85,6 +85,13 @@ security set-key-partition-list -S apple-tool:,apple: -s -k "$keypass" "$keychai
 security list-keychains -d user -s "$keychain" "${old_keychains[@]}"
 identity=$(security find-identity -v -p codesigning "$keychain" | awk -F '"' '/(Apple|iPhone) Distribution:/{print $2}')
 [[ -n "$identity" && "$identity" != *$'\n'* ]] || { echo "Expected one valid Apple/iPhone Distribution signing identity" >&2; exit 1; }
+python3 - "$work/signing-check" <<'PY'
+from pathlib import Path
+import sys
+binary=Path(sys.argv[1]); binary.write_bytes(Path('/usr/bin/true').read_bytes()); binary.chmod(0o755)
+PY
+codesign --force --sign "$identity" --keychain "$keychain" "$work/signing-check"
+codesign --verify --strict "$work/signing-check"
 
 app_json=mobile/app.json
 backup=$(mktemp)
