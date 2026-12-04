@@ -13,6 +13,10 @@ export type MotionInput = {
   rotationSpeed: number;
 };
 const deg = (radians: number) => (radians * 180) / Math.PI;
+/** Device axes stay in portrait coordinates. With the charging port (-Y)
+ * toward the person's left and the screen toward the operator, gravity is +X.
+ * A raised left end makes gravity +Y, so positive ATR means left higher.
+ * The opposite landscape direction and a flat screen cannot produce readings. */
 export function fusedTilt(input: MotionInput): TiltSample | null {
   const a = input.acceleration,
     total = input.accelerationIncludingGravity;
@@ -24,13 +28,14 @@ export function fusedTilt(input: MotionInput): TiltSample | null {
     ) ||
     length < 8 ||
     length > 11 ||
-    g.z >= 0
+    g.x <= 0 ||
+    Math.abs(g.z) / length > Math.sin(Math.PI / 4)
   )
     return null;
   return {
     at: input.at,
-    degrees: deg(Math.atan2(-g.y, -g.z)),
-    crossTilt: deg(Math.asin(Math.max(-1, Math.min(1, g.x / length)))),
+    degrees: deg(Math.atan2(g.y, g.x)),
+    crossTilt: deg(Math.asin(Math.max(-1, Math.min(1, g.z / length)))),
     acceleration: Math.hypot(a.x, a.y, a.z),
     rotationSpeed: input.rotationSpeed,
   };

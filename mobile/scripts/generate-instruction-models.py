@@ -105,10 +105,20 @@ def validate_generated(source_path, output_paths):
             assert names["operator-phone"] in document["nodes"][names["spine_03"]]["children"]
             assert set(document["extras"]["phonePlacements"]) == {"thoracic", "lumbar"}
             placements = document["extras"]["phonePlacements"]
-            assert placements["thoracic"]["rotation"] == [0.0, 1.0, 0.0, 0.0]
-            assert placements["lumbar"]["rotation"][1] > 0.99, 'lumbar screen must face dorsally'
-            assert all(abs(placement["clearanceMeters"] - 0.007) < 1e-6 for placement in placements.values()), \
-                "each selected phone face must keep 7 mm clearance from the final skinned back"
+            assert all(placement["hold"] == "upright-landscape-charger-left" for placement in placements.values())
+            assert all(abs(placement["edgeClearanceMeters"] - 0.007) < 1e-6 for placement in placements.values()), \
+                "each long bottom edge must keep 7 mm clearance from the final skinned back"
+            assert {"charger-port", "charger-highlight-0", "opposite-highlight-0", "operator-thumb--1", "operator-thumb-1"} <= names.keys()
+            def multiply(a, b):
+                x,y,z,w = a; X,Y,Z,W = b
+                return [w*X+x*W+y*Z-z*Y, w*Y-x*Z+y*W+z*X, w*Z+x*Y-y*X+z*W, w*W-x*X-y*Y-z*Z]
+            parents = {child: parent for parent, node in enumerate(document["nodes"]) for child in node.get("children", [])}
+            def world_rotation(index):
+                local = document["nodes"][index].get("rotation", [0,0,0,1])
+                return multiply(world_rotation(parents[index]), local) if index in parents else local
+            screen = world_rotation(names["operator-phone"])
+            assert all(abs(value) < 1e-6 for value in screen[:3]) and abs(abs(screen[3])-1) < 1e-6, "phone must be upright with screen facing operator"
+            assert len(placements) == 2 and all(len(p["position"]) == 3 and len(p["rotation"]) == 4 for p in placements.values())
             phone_parts = {node.get("name") for node in document["nodes"] if node.get("name", "").startswith("phone-")}
             assert phone_parts == {"phone-case", "phone-screen"}, f"phone meshes missing: {output_path}"
         print(f"{output_path.name}: GLB structure, 2.6 s animation, {len(skin['joints'])} joints and unchanged skin weights/IBMs valid")
@@ -139,6 +149,8 @@ def main():
             "--bend-output", str(bend),
         ], check=True)
         validate_generated(source, (standing, bend))
+        document, _ = read_glb(bend)
+        (output_dir / "forward-bend-placements.json").write_text(json.dumps(document["extras"]["phonePlacements"], indent=2) + "\n")
     finally:
         rest.unlink(missing_ok=True)
 

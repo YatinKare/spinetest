@@ -1,0 +1,32 @@
+{
+  "thoracic": {
+    "position": [
+      0.0,
+      0.10268492993978716,
+      -0.20724600912030172
+    ],
+    "rotation": [
+      -0.0,
+      -0.85706235864795,
+      0.5152126875270179,
+      0.0
+    ],
+    "edgeClearanceMeters": 0.0070000000000000895,
+    "hold": "upright-landscape-charger-left"
+  },
+  "lumbar": {
+    "position": [
+      0.0,
+      -0.1816998942454429,
+      -0.19165931973791134
+    ],
+    "rotation": [
+      -0.0,
+      -0.85706235864795,
+      0.5152126875270179,
+      0.0
+    ],
+    "edgeClearanceMeters": 0.007000000000000177,
+    "hold": "upright-landscape-charger-left"
+  }
+}

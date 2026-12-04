@@ -23,26 +23,39 @@ tags:
 - assertVisible: ".*Continue to trunk rotation.*"
 - startRecording: forward-bend-atr-instructions-en
 - tapOn: "Continue to trunk rotation"
-- assertVisible: "TRUNK ROTATION"
-- assertVisible: "2 people required"
-- assertVisible: ".*Operator: read these steps and explain them to the person.*"
-- assertVisible: ".*Feet together, knees straight, hands together. Bend forward comfortably.*"
-- assertVisible: "Phone placement"
-- assertVisible: ".*Remove the case. Screen up, long edge across the back.*"
-- assertVisible: ".*Forward bend with knees straight and hands together.*"
-- assertVisible: "Thoracic \\(T1–T12\\)"
-- assertVisible: "Lumbar \\(L1–L5\\)"
-- waitForAnimationToEnd:
-    timeout: 3500
-- repeat:
-    times: 8
-    commands:
-      - assertVisible: "Lumbar \\(L1–L5\\)"
-- repeat:
-    times: 8
-    commands:
-      - assertVisible: "Thoracic \\(T1–T12\\)"
-- takeScreenshot: forward-bend-atr-instructions-en
+- assertVisible: "Trunk rotation"
+- assertVisible: ".*Charger-port side.*"
+- assertVisible: ".*Opposite side.*"
+- assertVisible: ".*2 people required.*"
+- tapOn:
+    id: rotation-setup-1
+- tapOn:
+    id: rotation-setup-2
+- scrollUntilVisible:
+    element:
+      id: rotation-setup-3
+    direction: DOWN
+- tapOn:
+    id: rotation-setup-3
+- scrollUntilVisible:
+    element:
+      id: rotation-setup-4
+    direction: DOWN
+- tapOn:
+    id: rotation-setup-4
+- scrollUntilVisible:
+    element:
+      id: rotation-setup-5
+    direction: DOWN
+- tapOn:
+    id: rotation-setup-5
+- scrollUntilVisible:
+    element:
+      id: rotation-setup-6
+    direction: DOWN
+- tapOn:
+    id: rotation-setup-6
+- takeScreenshot: forward-bend-landscape-checklist-en
 - stopRecording
 # Stop before calibration starts; no simulated sensor readings are produced.
 - tapOn: ".*Done"

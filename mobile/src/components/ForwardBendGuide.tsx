@@ -3,32 +3,36 @@ import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { type Region, regionLabels, regions } from "../domain/assessment";
 import { colors, styles } from "../theme";
-import { InstructionScene } from "./InstructionScene";
+import { InstructionScene, phoneSideColors } from "./InstructionScene";
 
 export function ForwardBendGuide({
   region = "thoracic",
   animated = true,
+  height = 260,
+  compact = false,
 }: {
   region?: Region;
   animated?: boolean;
+  height?: number;
+  compact?: boolean;
 }) {
   const { t } = useTranslation();
   return (
-    <View style={{ width: "100%", gap: 10 }}>
+    <View style={{ width: "100%", gap: compact ? 6 : 10 }}>
       <InstructionScene
         key={`bend-${region}`}
         pose="forwardBend"
         play={animated}
-        height={260}
+        height={height}
         region={region}
         accessibilityLabel={t(
-          "Forward bend with knees straight and hands together. Phone across the {{region}}, screen up, top toward the person’s left.",
+          "Forward bend, feet hip-width apart and knees extended. Upright landscape phone at the {{region}} prominence, charging port toward the person’s left, spine between thumbs.",
           { region: t(regionLabels[region]).toLowerCase() },
         )}
       />
-      <Text style={styles.small}>{t(region === "thoracic"
+      {!compact && <Text style={styles.small}>{t(region === "thoracic"
         ? "Thoracic T1–T12: place at the most prominent rib hump."
-        : "Lumbar L1–L5: place at the most prominent lumbar muscle prominence.")}</Text>
+        : "Lumbar L1–L5: place at the most prominent lumbar muscle prominence.")}</Text>}
       <View style={{ flexDirection: "row", gap: 6 }}>
         {regions.map((key) => {
           const selected = key === region;
@@ -65,9 +69,15 @@ export function ForwardBendGuide({
           );
         })}
       </View>
-      <Text style={[styles.small, { textAlign: "center" }]}>
-        {t("Screen up · long edge across back · phone top toward person’s left")}
-      </Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 12 }}>
+        {(["charger", "opposite"] as const).map((side) => <View key={side} style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+          <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: phoneSideColors[side] }} />
+          <Text style={styles.small}>{t(side === "charger" ? "Charger-port side" : "Opposite side")}</Text>
+        </View>)}
+      </View>
+      {!compact && <Text style={[styles.small, { textAlign: "center" }]}>
+        {t("Upright landscape · charging port toward person’s left · spine between thumbs")}
+      </Text>}
     </View>
   );
 }
