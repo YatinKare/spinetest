@@ -1,0 +1,229 @@
+name: Release to TestFlight
+run-name: TestFlight ${{ github.run_number }} · ${{ inputs.request_id || github.actor }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      what_to_test:
+        description: What should testers test? Required; saved before building.
+        required: true
+        type: string
+      request_id:
+        description: Optional client request ID used by the launch script.
+        required: false
+        type: string
+
+concurrency:
+  group: testflight-release
+  cancel-in-progress: false
+  queue: max
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    if: github.repository == 'YatinKare/spinetest' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: testflight
+    permissions:
+      contents: read
+      actions: read
+      deployments: write
+    outputs:
+      build_required: ${{ steps.plan.outputs.build_required }}
+      upload_required: ${{ steps.plan.outputs.upload_required }}
+      build_number: ${{ steps.plan.outputs.build_number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.19.0
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci --no-audit --no-fund && npm run typecheck
+        working-directory: mobile
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: 3.12.10
+          cache: pip
+          cache-dependency-path: scripts/testflight/requirements.txt
+      - run: python -m pip install -r scripts/testflight/requirements.txt
+      - name: Save launch notes
+        env:
+          WHAT_TO_TEST: ${{ inputs.what_to_test }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          Path('release-notes.txt').write_text(os.environ['WHAT_TO_TEST'])
+          PY
+      - name: Reserve or resume this release
+        id: plan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: >-
+          python scripts/testflight/release.py plan
+          --sha "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID"
+          --notes-file release-notes.txt --output release-plan.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: testflight-plan
+          path: release-plan.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+  build:
+    needs: prepare
+    if: needs.prepare.outputs.build_required == 'true'
+    runs-on: macos-26
+    timeout-minutes: 60
+    environment: testflight
+    permissions:
+      contents: read
+      deployments: write
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.0.1.app/Contents/Developer
+      BUNDLE_GEMFILE: ${{ github.workspace }}/scripts/testflight/Gemfile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: testflight-plan
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.19.0
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: 3.12.10
+      - run: python -m pip install -r scripts/testflight/requirements.txt
+      - uses: ruby/setup-ruby@dded702b094698505298fa97dd589e6cd7f0db38 # v1
+        with:
+          ruby-version: 3.3.6
+          bundler-cache: true
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/Library/Caches/CocoaPods
+            ~/.cocoapods/repos
+          key: ios-pods-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mobile/release/Podfile.lock', 'mobile/package-lock.json', 'scripts/testflight/Gemfile.lock') }}
+      - run: npm ci --no-audit --no-fund
+        working-directory: mobile
+      - name: Record build start
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/testflight/release.py phase --manifest release-plan.json --phase building
+      - name: Archive, sign, export and verify
+        env:
+          IOS_DISTRIBUTION_P12_BASE64: ${{ secrets.IOS_DISTRIBUTION_P12_BASE64 }}
+          IOS_DISTRIBUTION_P12_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_P12_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+        run: bash scripts/testflight/build-ios.sh "$GITHUB_WORKSPACE/release-plan.json" "$RUNNER_TEMP/testflight-output"
+      - name: Save verified IPA before upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: testflight-ipa
+          path: |
+            ${{ runner.temp }}/testflight-output/SpineTest.ipa
+            ${{ runner.temp }}/testflight-output/verification.json
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+      - name: Record reusable IPA
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/testflight/release.py phase --manifest release-plan.json --phase ipa_ready
+
+  upload:
+    needs: [prepare, build]
+    if: >-
+      always() && needs.prepare.result == 'success' &&
+      (needs.build.result == 'success' || needs.build.result == 'skipped') &&
+      needs.prepare.outputs.upload_required == 'true'
+    runs-on: macos-26
+    timeout-minutes: 15
+    environment: testflight
+    permissions:
+      contents: read
+      actions: read
+      deployments: write
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.0.1.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: testflight-plan
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: testflight-ipa
+          path: release-ipa
+          github-token: ${{ github.token }}
+          run-id: ${{ github.run_id }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: 3.12.10
+      - run: python -m pip install -r scripts/testflight/requirements.txt
+      - name: Upload without waiting for Apple processing
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: python scripts/testflight/upload-ios.py release-ipa/SpineTest.ipa release-plan.json
+      - name: Save upload receipt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: testflight-upload-receipt-${{ github.run_attempt }}
+          path: release-ipa/upload-receipt.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  distribute:
+    needs: [prepare, build, upload]
+    if: >-
+      always() && needs.prepare.result == 'success' &&
+      (needs.build.result == 'success' || needs.build.result == 'skipped') &&
+      (needs.upload.result == 'success' || needs.upload.result == 'skipped')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    environment: testflight
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: testflight-plan
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: 3.12.10
+      - run: python -m pip install -r scripts/testflight/requirements.txt
+      - name: Wait for processing and distribute the exact build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: python scripts/testflight/release.py distribute --manifest release-plan.json --wait-seconds 1800
