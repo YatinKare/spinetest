@@ -8,6 +8,7 @@ out=$2
 [[ "$out" = /* ]] || { echo "OUTPUT_DIR must be absolute" >&2; exit 2; }
 repo=$(git rev-parse --show-toplevel)
 cd "$repo"
+export BUNDLE_GEMFILE="$repo/scripts/testflight/Gemfile"
 [[ -f "$manifest" ]] || { echo "Manifest not found" >&2; exit 2; }
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
@@ -106,8 +107,8 @@ PY
 (cd mobile && npx expo prebuild --clean --no-install --platform ios)
 cp mobile/release/Podfile.lock mobile/ios/Podfile.lock
 (
-  cd scripts/testflight
-  bundle exec pod install --project-directory "$repo/mobile/ios" --deployment
+  cd "$repo/mobile/ios"
+  bundle exec pod install --deployment
 )
 (
 cd scripts/testflight
