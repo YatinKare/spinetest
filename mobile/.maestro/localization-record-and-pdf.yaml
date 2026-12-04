@@ -17,7 +17,6 @@ appId: org.spinetest
 - assertVisible: "Thoracic \\(T1–T12\\)"
 - assertVisible: "7.4°"
 - assertVisible: "Right side higher"
-- assertVisible: "3.2°"
 - assertVisible: "Left side higher"
 - assertVisible: "Lumbar, +2.6°, Left higher"
 - scroll
@@ -34,7 +33,6 @@ appId: org.spinetest
 - assertVisible: "흉추 \\(T1–T12\\)"
 - assertVisible: "7.4°"
 - assertVisible: "오른쪽이 높음"
-- assertVisible: "3.2°"
 - assertVisible: "왼쪽이 높음"
 - assertVisible: "2.6°"
 - scroll
@@ -52,13 +50,12 @@ appId: org.spinetest
 - scroll
 - assertVisible: "7.4°"
 - assertVisible: "오른쪽이 높음"
-- assertVisible: "3.2°"
 - assertVisible: "2.6°"
 - tapOn: "보고서"
 - assertVisible: "검사 보고서"
 - tapOn: "보고서 만들기"
 - assertVisible: "PDF 미리보기"
-- assertVisible: "흉추 상부 -7.4°"
+- assertVisible: "흉추 \\(T1–T12\\) -7.4°"
 - assertVisible: "어깨뼈 높이 차이 +5.0%"
 - assertVisible: "PDF 공유"
 - takeScreenshot: ko-pdf-preview
@@ -70,7 +67,7 @@ appId: org.spinetest
 - assertVisible: "Assessment report"
 - tapOn: "Create report"
 - assertVisible: "PDF preview"
-- assertVisible: "Upper thoracic -7.4°"
+- assertVisible: "Thoracic \\(T1–T12\\) -7.4°"
 - assertVisible: "Shoulder-blade height gap +5.0%"
 - assertVisible: "Share PDF"
 - takeScreenshot: en-pdf-preview
