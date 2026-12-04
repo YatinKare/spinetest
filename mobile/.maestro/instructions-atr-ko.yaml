@@ -1,0 +1,49 @@
+appId: org.spinetest
+name: Forward bend ATR instructions — Korean (seeded simulator fixture)
+tags:
+  - ios-simulator-only
+  - instructions
+  - seeded-fixture
+---
+- launchApp:
+    clearState: false
+- runFlow:
+    when:
+      visible: "설정"
+    commands:
+      - tapOn: "설정"
+      - tapOn: "한국어"
+- runFlow:
+    when:
+      visible: "Settings"
+    commands:
+      - tapOn: "Settings"
+      - tapOn: "한국어"
+- tapOn: "분석"
+- assertVisible: ".*몸통 회전 측정 계속.*"
+- startRecording: forward-bend-atr-instructions-ko
+- tapOn: "몸통 회전 측정 계속"
+- assertVisible: "몸통 회전"
+- assertVisible: "두 명이 필요합니다"
+- assertVisible: ".*진행자: 다음 단계를 읽고 검사 대상자에게 설명하세요.*"
+- assertVisible: ".*발을 모으고 무릎을 편 채 두 손을 모읍니다. 편안한 만큼 앞으로 숙이세요.*"
+- assertVisible: "휴대전화 위치"
+- assertVisible: ".*케이스를 벗기세요. 화면을 위로 향하게 하고 긴 변을 등에 가로로 댑니다.*"
+- assertVisible: ".*누르지 말고 가볍게 대세요. 2초 동안 움직이지 마세요.*"
+- assertVisible: "흉추 상부"
+- assertVisible: "흉추 중부"
+- assertVisible: "요추"
+- waitForAnimationToEnd:
+    timeout: 3500
+- repeat:
+    times: 8
+    commands:
+      - assertVisible: "요추"
+- repeat:
+    times: 8
+    commands:
+      - assertVisible: "흉추 상부"
+- takeScreenshot: forward-bend-atr-instructions-ko
+- stopRecording
+# Stop before calibration starts; no simulated sensor readings are produced.
+- tapOn: ".*완료"

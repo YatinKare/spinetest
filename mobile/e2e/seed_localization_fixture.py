@@ -159,6 +159,7 @@ def main() -> int:
     )
     parser.add_argument("--simulator-id", required=True, help="Explicit UDID of a booted iOS Simulator (physical devices are unsupported).")
     parser.add_argument("--bundle-id", required=True, help="Must be the installed SpineTest bundle ID: org.spinetest.")
+    parser.add_argument("--standing-only", action="store_true", help="Leave all ATR regions unrecorded so instruction-only flows can reach trunk rotation.")
     parser.add_argument("--photo-only", action="store_true", help="Seed an assessment with no trunk-rotation readings.")
     args = parser.parse_args()
     if args.bundle_id != APP_ID:
@@ -175,7 +176,7 @@ def main() -> int:
         if ASSESSMENTS_KEY in manifest:
             raise RuntimeError("Refusing to overwrite existing assessments. Use a clean simulator and rerun onboarding.")
 
-        assessment = fixture(photo_only=args.photo_only)
+        assessment = fixture(photo_only=args.photo_only or args.standing_only)
         photo_dir = container / "Documents" / "assessments"
         photo_path = photo_dir / assessment["photo"]["filename"]
         if photo_path.exists():
