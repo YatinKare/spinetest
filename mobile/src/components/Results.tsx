@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Alert, Modal, ScrollView, Text, View } from "react-native";
 import { WebView } from "react-native-webview";
@@ -20,6 +21,32 @@ import { SpineView } from "./SpineView";
 import { HistoryChart } from "./HistoryChart";
 import { BottomAction, Button, Empty, Header } from "./UI";
 
+function confirmPhotoOnlyReport(
+  assessment: Assessment,
+  t: TFunction,
+  onContinue: () => void,
+  onRotation: () => void,
+) {
+  const missing = regions.filter((region) => !assessment.rotation[region]);
+  if (!missing.length) {
+    onContinue();
+    return;
+  }
+
+  Alert.alert(
+    t("Trunk rotation not recorded"),
+    t(
+      "{{regions}} trunk-rotation data is missing. Recording trunk rotation adds observations to the report.",
+      { regions: missing.map((region) => t(regionLabels[region])).join(", ") },
+    ),
+    [
+      { text: t("Cancel"), style: "cancel" },
+      { text: t("Add trunk rotation"), onPress: onRotation },
+      { text: t("Create photo-only report"), onPress: onContinue },
+    ],
+  );
+}
+
 export function Findings({
   assessment,
   assessments = [],
@@ -40,6 +67,8 @@ export function Findings({
   const { t, i18n } = useTranslation();
   const complete = isComplete(assessment);
   const hasRotation = regions.some((region) => !!assessment.rotation[region]);
+  const createReport = () =>
+    confirmPhotoOnlyReport(assessment, t, onReport, onRotation);
   return (
     <View style={styles.screen}>
       {onClose && (
@@ -54,7 +83,7 @@ export function Findings({
         <Text style={styles.title}>{t(complete ? "Analysis" : "Standing alignment")}</Text>
         <AlignmentPlot assessment={assessment} />
         {hasRotation && <SpineView assessment={assessment} />}
-        <View style={styles.card}>
+        {hasRotation && <View style={styles.card}>
           <Text style={styles.h2}>{t("Trunk rotation")}</Text>
           {regions.map((region) => {
             const reading = assessment.rotation[region];
@@ -73,7 +102,7 @@ export function Findings({
             );
           })}
           {!complete && <Text style={styles.small}>{t("Add trunk rotation to complete this assessment.")}</Text>}
-        </View>
+        </View>}
         {(hasRotation || assessments.some((item) => regions.some((region) => !!item.rotation[region]))) && (
           <HistoryChart assessments={assessments} selectedId={assessment.id} onSelectAssessment={onSelectAssessment} />
         )}
@@ -88,14 +117,14 @@ export function Findings({
           ))}
           <Text style={styles.small}>{t("+ horizontal: right. + height gap: left mark higher.")}</Text>
         </View>
-        {!complete && <Button secondary label={t("Create photo report")} onPress={onReport} />}
+        {!complete && <Button secondary label={t("Create photo report")} onPress={createReport} />}
         {onVideos && <Button secondary label={t("Exercise videos")} onPress={onVideos} />}
       </ScrollView>
       <BottomAction label={t(complete ? "Create report" : "Continue to trunk rotation")} onPress={complete ? onReport : onRotation} />
     </View>
   );
 }
-export function ReportScreen({ assessment, requestId = 0, onRequestHandled }: { assessment?: Assessment; requestId?: number; onRequestHandled?: () => void }) {
+export function ReportScreen({ assessment, requestId = 0, onRequestHandled, onRotation }: { assessment?: Assessment; requestId?: number; onRequestHandled?: () => void; onRotation: () => void }) {
   const { t, i18n } = useTranslation();
   const [uri, setUri] = useState<string | null>(null),
     [busy, setBusy] = useState(false),
@@ -129,6 +158,10 @@ export function ReportScreen({ assessment, requestId = 0, onRequestHandled }: { 
     } finally {
       setBusy(false);
     }
+  }
+  function requestGenerate() {
+    if (!assessment) return;
+    confirmPhotoOnlyReport(assessment, t, () => void generate(), onRotation);
   }
   async function share() {
     if (!uri) return;
@@ -190,7 +223,7 @@ export function ReportScreen({ assessment, requestId = 0, onRequestHandled }: { 
       </ScrollView>
       <BottomAction
         label={t("Create report")}
-        onPress={() => void generate()}
+        onPress={requestGenerate}
         busy={busy}
       />
       <Modal
