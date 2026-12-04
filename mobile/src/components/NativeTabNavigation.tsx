@@ -6,12 +6,13 @@ import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "../theme";
 
-export type MainTab = "Home" | "Analysis" | "Report" | "Settings";
+export type MainTab = "Home" | "Analysis" | "Report" | "Videos" | "Settings";
 
 const tabIcons: Record<MainTab, { ios: string; android: string }> = {
   Home: { ios: "house", android: "home" },
   Analysis: { ios: "chart.xyaxis.line", android: "activity" },
   Report: { ios: "doc.text", android: "file-text" },
+  Videos: { ios: "play.rectangle", android: "play-circle" },
   Settings: { ios: "gearshape", android: "settings" },
 };
 type TabRoute = {
@@ -25,10 +26,12 @@ type TabRoute = {
 export function NativeTabNavigation({
   tab,
   onChange,
+  showVideos = false,
   children,
 }: {
   tab: MainTab;
   onChange: (tab: MainTab) => void;
+  showVideos?: boolean;
   children: React.ReactNode;
 }) {
   const { t } = useTranslation();
@@ -61,9 +64,17 @@ export function NativeTabNavigation({
     };
   }, []);
 
+  const visibleTabs = useMemo(
+    () =>
+      (Object.keys(tabIcons) as MainTab[]).filter(
+        (name) => showVideos || name !== "Videos",
+      ),
+    [showVideos],
+  );
+
   const routes = useMemo(
     () =>
-      (Object.keys(tabIcons) as MainTab[]).map((name): TabRoute => {
+      visibleTabs.map((name): TabRoute => {
         if (Platform.OS === "ios") {
           return {
             key: name,
@@ -85,7 +96,7 @@ export function NativeTabNavigation({
           unfocusedIcon: androidIcons[name],
         };
       }),
-    [androidIcons, t],
+    [androidIcons, t, visibleTabs],
   );
   const index = routes.findIndex((route) => route.key === tab);
 
