@@ -143,8 +143,8 @@ function SceneModel({
       "worklet";
       if (pose === "forwardBend") {
         if (appIsActive.value && motionPreferenceReady.value && play && !reduceMotion.value)
-          cameraElapsed.value = Math.min(6.5, cameraElapsed.value + Math.max(0, Math.min(timeSinceLastFrame, 0.05)));
-        const fraction = Math.max(0, Math.min(1, (cameraElapsed.value - 0.7) / 5.8));
+          cameraElapsed.value = Math.min(6.8, cameraElapsed.value + Math.max(0, Math.min(timeSinceLastFrame, 0.05)));
+        const fraction = Math.max(0, Math.min(1, (cameraElapsed.value - 1.2) / 5.6));
         const pan = play && !reduceMotion.value ? Math.sin(Math.PI * fraction) ** 2 : 0;
         // Sweep to the charger-port side, pause naturally at the eased midpoint,
         // then return to the same overview. Background/reduced-motion stays still.

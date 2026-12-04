@@ -13,7 +13,7 @@ import {
   regions,
 } from "../domain/assessment";
 import {
-  fusedTilt, RepositionGate, SteadyCapture,
+  fusedTilt, isOppositeLandscape, RepositionGate, SteadyCapture,
   CALIBRATION_ACCELERATION_CAP, READING_ACCELERATION_CAP, ROTATION_SPEED_CAP,
   CALIBRATION_CROSS_TILT_CAP, READING_CROSS_TILT_CAP,
   CALIBRATION_ANGLE_CAP, READING_ANGLE_CAP,
@@ -62,7 +62,7 @@ export function RotationFlow(props: RotationProps) {
         if (mode === "entering") setMode("active");
         else if (mode === "exiting") close.current();
       }).catch(() => { if (!disposed) setOrientationError(true); });
-    }, 850);
+    }, 1300);
     if (mode === "active") clearTimeout(timer);
     return () => { disposed = true; clearTimeout(timer); };
   }, [mode, attempt]);
@@ -75,7 +75,11 @@ export function RotationFlow(props: RotationProps) {
       {orientationError && <View style={{ padding: 20, gap: 8 }}>
         <Text accessibilityRole="alert" style={styles.error}>{t("Could not rotate the screen. Try again.")}</Text>
         <Button label={t("Retry")} onPress={() => { setOrientationError(false); setAttempt((n) => n + 1); }} />
-        <Button secondary label={t("Done")} onPress={() => { setOrientationError(false); setMode("exiting"); setAttempt((n) => n + 1); }} />
+        <Button secondary label={t("Done")} onPress={() => {
+          setOrientationError(false);
+          if (mode === "exiting") close.current();
+          else { setMode("exiting"); setAttempt((n) => n + 1); }
+        }} />
       </View>}
     </View>
   );
@@ -223,9 +227,9 @@ function RotationSession({
       subscription.current = DeviceMotion.addListener((event) => {
         lastEvent.current = Date.now();
         if (AppState.currentState !== "active" || saving.current || pendingReading.current) return;
-        const sample =
+        const motionInput =
           event.acceleration && event.rotationRate
-            ? fusedTilt({
+            ? {
                 at: event.accelerationIncludingGravity.timestamp * 1000,
                 acceleration: event.acceleration,
                 accelerationIncludingGravity:
@@ -235,8 +239,9 @@ function RotationSession({
                   event.rotationRate.beta,
                   event.rotationRate.gamma,
                 ),
-              })
+              }
             : null;
+        const sample = motionInput ? fusedTilt(motionInput) : null;
         const currentPhase = phaseRef.current;
         if (currentPhase === "reposition") {
           if (gate.current.update(sample)) {
@@ -252,7 +257,9 @@ function RotationSession({
         );
         setSensorHint(
           !sample
-            ? "Hold upright · charging port toward person’s left"
+            ? motionInput && isOppositeLandscape(motionInput)
+              ? "Flip phone · charging port toward person’s left"
+              : "Hold upright · charging port toward person’s left"
             : Math.abs(sample.crossTilt) >
                 (currentPhase === "calibration" ? CALIBRATION_CROSS_TILT_CAP : READING_CROSS_TILT_CAP)
               ? "Keep the long edge across the back"

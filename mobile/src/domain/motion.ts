@@ -40,6 +40,19 @@ export function fusedTilt(input: MotionInput): TiltSample | null {
     rotationSpeed: input.rotationSpeed,
   };
 }
+export function isOppositeLandscape(input: MotionInput): boolean {
+  const a = input.acceleration,
+    total = input.accelerationIncludingGravity;
+  const g = { x: total.x - a.x, y: total.y - a.y, z: total.z - a.z };
+  const length = Math.hypot(g.x, g.y, g.z);
+  return (
+    [a.x, a.y, a.z, g.x, g.y, g.z].every(Number.isFinite) &&
+    length >= 8 &&
+    length <= 11 &&
+    g.x < -4 &&
+    Math.abs(g.z) / length <= Math.sin(Math.PI / 4)
+  );
+}
 export const STABLE_MS = 2000;
 export const MIN_STABLE_SAMPLES = 25;
 export const READING_RANGE_DEGREES = 2.0;

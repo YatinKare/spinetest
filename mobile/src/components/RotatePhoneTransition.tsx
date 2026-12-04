@@ -13,7 +13,7 @@ export function RotatePhoneTransition({ toLandscape }: { toLandscape: boolean })
       if (disposed) return;
       if (reduced) turn.setValue(1);
       else {
-        animation = Animated.timing(turn, { toValue: 1, duration: 700, useNativeDriver: true });
+        animation = Animated.timing(turn, { toValue: 1, duration: 900, useNativeDriver: true });
         animation.start();
       }
     });
