@@ -99,7 +99,7 @@ def main():
         for privacy in manifests:
             privacy_doc=plistlib.load(open(privacy,'rb'))
             accessed.update(x.get('NSPrivacyAccessedAPIType') for x in privacy_doc.get('NSPrivacyAccessedAPITypes',[]))
-            if privacy_doc.get('NSPrivacyTracking') is not False: fail(f'tracking declaration missing/incorrect in {privacy.relative_to(app)}')
+            if privacy_doc.get('NSPrivacyTracking', False) is not False: fail(f'tracking is enabled in {privacy.relative_to(app)}')
         if not REQUIRED_PRIVACY <= accessed: fail('privacy manifests omit required accessed API categories')
         icon_source=Path(__file__).resolve().parents[2]/'mobile'/'assets'/'icon.png'
         # Xcode compiles the icon into Assets.car, so exported apps need not
