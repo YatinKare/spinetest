@@ -127,8 +127,8 @@ target.build_configurations.each do |config|
   s['CODE_SIGN_ENTITLEMENTS']='SpineTest/SpineTest.entitlements'
 end
 project.save
-pods=project.project_path.dirname/'Pods'/'Pods.xcodeproj'
-if pods.exist?
+pods=File.join(File.dirname(ARGV[0]), 'Pods', 'Pods.xcodeproj')
+if File.exist?(pods)
   pp=Xcodeproj::Project.open(pods)
   pp.targets.each do |t|
     t.build_configurations.each { |c| c.build_settings['CODE_SIGNING_ALLOWED']='NO' }
