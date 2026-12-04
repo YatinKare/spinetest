@@ -1,31 +1,67 @@
-appId: ${APP_ID}
-name: Onboarding, operator role, and assessment entry points (Korean default)
+appId: org.spinetest
+name: Bilingual onboarding, operator guide, and standing-photo entry
 tags:
   - ios-simulator-only
   - onboarding
   - home
+  - korean
+  - english
 ---
 - launchApp:
     clearState: true
-- assertVisible: "시작하기 전에"
+- tapOn: "http://localhost:8081"
+- tapOn:
+    text: "Got it!"
+    optional: true
+- tapOn:
+    text: "Continue"
+    optional: true
+- tapOn:
+    text: "Close"
+    optional: true
+- assertNotVisible: "Before you begin"
 - assertVisible: "이 앱은 척추측만증을 진단하거나 의료 전문가의 검사를 대신하지 않습니다."
 - assertVisible:
     text: 계속
     enabled: false
-- tapOn: "이 결과가 의학적 진단이 아님을 이해합니다."
-- assertVisible:
-    text: 계속
-    enabled: true
-- tapOn: 계속
-- assertVisible: "검사 대상자와 휴대전화를 든 진행자 두 사람"
+- takeScreenshot: after-disclaimer-ko
+- tapOn: "English"
+- assertNotVisible: "Before you begin"
+- assertVisible: "This app does not diagnose scoliosis or replace a clinician’s examination."
+- takeScreenshot: after-disclaimer-en
+- tapOn: "I understand this is not a medical diagnosis."
+- tapOn: "Continue"
+- assertVisible: "An operator guides each step"
+- assertVisible: "Two people: one person being assessed and an operator holding the phone"
+- assertVisible: "Operator: read and explain each step, take the photo and position the phone."
+- assertNotVisible: "Before you begin"
+- takeScreenshot: after-operator-guide-en
+- tapOn: "한국어"
 - assertVisible: "진행자가 각 단계를 안내합니다"
+- assertVisible: "검사 대상자와 휴대전화를 든 진행자 두 사람"
 - assertVisible: "검사 대상자"
 - assertVisible: "진행자"
-- takeScreenshot: onboarding-after-operator-role-ko
-- tapOn: 계속
-- assertVisible: "새 검사"
+- assertVisible: "진행자: 각 단계를 읽고 설명하며 사진을 촬영하고 휴대전화를 놓으세요."
+- takeScreenshot: after-operator-guide-ko
+- tapOn: "계속"
+- assertVisible: "선 자세 사진"
+- assertVisible: "검사 대상자는 등을 보이고 서고, 진행자는 목부터 골반까지 화면에 담습니다."
+- assertVisible: "선 자세 사진 시작"
+- assertNotVisible: "두 명이 필요합니다"
+- takeScreenshot: after-home-ko
+- tapOn: "설정"
+- tapOn: "English"
+- tapOn: "Home"
+- assertVisible: "Standing photo"
+- assertVisible: "The participant faces away while the operator frames the back from neck to pelvis."
+- assertVisible: "Start standing photo"
+- assertNotVisible: "2 PEOPLE REQUIRED"
+- takeScreenshot: after-home-en
+- tapOn: "Settings"
+- tapOn: "한국어"
+- tapOn: "홈"
 - waitForAnimationToEnd
-- tapOn: "새 검사"
+- tapOn: "선 자세 사진 시작"
 - assertVisible: "두 명이 필요합니다"
 - tapOn: ".*닫기"
 - assertVisible: "검사를 종료할까요?"
@@ -33,7 +69,7 @@ tags:
 - tapOn: ".*닫기"
 - assertVisible: "검사를 종료할까요?"
 - tapOn: 종료
-- assertVisible: "새 검사"
+- assertVisible: "선 자세 사진 시작"
 - tapOn: "분석"
 - assertVisible: "관찰 내용이 없습니다"
 - assertVisible: "검사 시작"
