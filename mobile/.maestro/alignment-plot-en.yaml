@@ -1,0 +1,37 @@
+appId: org.spinetest
+name: Alignment axes and landmark explanations (English)
+tags:
+  - ios-simulator-only
+  - alignment-plot
+  - english
+---
+- launchApp:
+    clearState: false
+- waitForAnimationToEnd
+- tapOn: "설정"
+- tapOn: "English"
+- tapOn: "Analysis"
+- assertVisible: "Standing alignment"
+- assertVisible: "Down from neck (% of reference length)"
+- assertVisible: "Horizontal offset (% of reference length)"
+- assertVisible: "Person’s left"
+- assertVisible: "Person’s right"
+- assertVisible: "-40"
+- assertVisible: "+40"
+- assertVisible: "Horizontal zero is the neck-to-lower-back midpoint; vertical zero is the base of the neck. Values are photo-coordinate percentages of that reference length."
+- assertNotVisible: "Rear view"
+- assertNotVisible: "Tap a landmark to identify it. Dashed line: neck to lower-back reference."
+- takeScreenshot: alignment-before-selection-en
+- startRecording: alignment-point-explanation-en
+- tapOn: "Landmark 1: Base of neck"
+- assertVisible: "1. Base of neck ›"
+- tapOn: "1. Base of neck ›"
+- assertVisible: "One of the two spinal marks that define the dashed neck-to-lower-back reference."
+- takeScreenshot: alignment-after-explanation-en
+- tapOn: "Close landmark explanation"
+- assertNotVisible: "One of the two spinal marks that define the dashed neck-to-lower-back reference."
+- tapOn: "Landmark 5: Right shoulder blade"
+- assertVisible: "5. Right shoulder blade ›"
+- tapOn: "5. Right shoulder blade ›"
+- assertVisible: "The person’s right shoulder-blade tip. Compare its photo height and distance from the spinal reference with the left mark."
+- stopRecording
