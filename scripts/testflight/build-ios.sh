@@ -83,8 +83,8 @@ security unlock-keychain -p "$keypass" "$keychain"
 security import "$cert" -k "$keychain" -P "$IOS_DISTRIBUTION_P12_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
 security set-key-partition-list -S apple-tool:,apple: -s -k "$keypass" "$keychain" >/dev/null 2>&1
 security list-keychains -d user -s "$keychain" "${old_keychains[@]}"
-identity=$(security find-identity -v -p codesigning "$keychain" | awk -F '"' '/Apple Distribution:/{print $2; exit}')
-[[ -n "$identity" ]] || { echo "No Apple Distribution identity imported" >&2; exit 1; }
+identity=$(security find-identity -v -p codesigning "$keychain" | awk -F '"' '/(Apple|iPhone) Distribution:/{print $2}')
+[[ -n "$identity" && "$identity" != *$'\n'* ]] || { echo "Expected one valid Apple/iPhone Distribution signing identity" >&2; exit 1; }
 
 app_json=mobile/app.json
 backup=$(mktemp)
@@ -113,7 +113,7 @@ target.build_configurations.each do |config|
   next unless config.name == 'Release'
   s=config.build_settings
   s['CODE_SIGN_STYLE']='Manual'
-  s['CODE_SIGN_IDENTITY']='Apple Distribution'
+  s['CODE_SIGN_IDENTITY']=ARGV[2]
   s['DEVELOPMENT_TEAM']='7CLS8FT3WS'
   s['PROVISIONING_PROFILE_SPECIFIER']=ARGV[1]
   s['CODE_SIGN_ENTITLEMENTS']='SpineTest/SpineTest.entitlements'
