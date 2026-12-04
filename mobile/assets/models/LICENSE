@@ -1,0 +1,16 @@
+Quaternius Universal Base Characters — CC0 1.0 Universal
+
+Bundled source model: quaternius-universal-base-source.glb, distributed as
+Superhero_Male_FullBody.gltf. The source character mesh, skin, and inverse-bind
+matrices are retained. Simplification preserves source skin weights and inverse
+binds; generated poses and the phone prop are additions.
+
+Official source and license pages:
+- https://quaternius.com/packs/universalbasecharacters.html
+- https://quaternius.itch.io/universal-base-characters
+- https://creativecommons.org/publicdomain/zero/1.0/
+
+The original geometry and generated additions in this directory are dedicated
+to the public domain under CC0 1.0 Universal.
+
+Bundled source SHA-256: d6f3b64cab629f6ddca9ba063811aeffd3663a8a4e49ade47cd9505dc2bbd70f
