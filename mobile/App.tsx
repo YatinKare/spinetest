@@ -411,7 +411,7 @@ function MobileApp() {
               <Text style={{ color: colors.blue }}>{new Date(item.createdAt).toLocaleString(localeForLanguage(i18n.language), { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</Text>
             </Pressable>)}
           </ScrollView>}
-          <ReportScreen key={selected?.id ?? "empty"} assessment={selected} requestId={reportRequest} onRequestHandled={() => setReportRequest(0)} />
+          <ReportScreen key={selected?.id ?? "empty"} assessment={selected} requestId={reportRequest} onRequestHandled={() => setReportRequest(0)} onRotation={() => setFlow("rotation")} />
         </View>
       )}
       {tab === "Settings" && (

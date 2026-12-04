@@ -1,0 +1,53 @@
+appId: org.spinetest
+---
+- launchApp:
+    clearState: false
+- openLink: exp+spinetest://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081
+- tapOn: Close
+- waitForAnimationToEnd
+- tapOn: "Settings|설정"
+- tapOn: "English"
+- tapOn: "Analysis"
+- assertVisible: "Standing alignment"
+- assertNotVisible: "Upper thoracic"
+- assertNotVisible: "Main thoracic"
+- assertNotVisible: "Lumbar"
+- assertNotVisible: "Not recorded"
+- assertNotVisible: "Add trunk rotation to complete this assessment."
+- assertVisible: "Continue to trunk rotation"
+- scroll
+- takeScreenshot: photo-only-findings-en-before
+- startRecording: photo-only-report-en
+- tapOn: "Create photo report"
+- assertVisible: "Trunk rotation not recorded"
+- assertVisible: "Upper thoracic, Main thoracic, Lumbar trunk-rotation data is missing. Recording trunk rotation adds observations to the report."
+- assertVisible: "Cancel"
+- assertVisible: "Add trunk rotation"
+- assertVisible: "Create photo-only report"
+- takeScreenshot: photo-only-confirmation-en
+- tapOn: "Cancel"
+- assertNotVisible: "Trunk rotation not recorded"
+- tapOn: "Report"
+- tapOn: "Create report"
+- assertVisible: "Trunk rotation not recorded"
+- assertVisible: "Add trunk rotation"
+- assertVisible: "Create photo-only report"
+- tapOn: "Cancel"
+- assertNotVisible: "Trunk rotation not recorded"
+- tapOn: "Analysis"
+- scroll
+- tapOn: "Create photo report"
+- tapOn: "Create photo-only report"
+- assertVisible: "PDF preview"
+- assertVisible: "Upper thoracic Not recorded"
+- assertVisible: "Main thoracic Not recorded"
+- assertVisible: "Lumbar Not recorded"
+- takeScreenshot: photo-only-report-en-after
+- tapOn: "‹ Done"
+- tapOn: "Analysis"
+- scroll
+- tapOn: "Create photo report"
+- tapOn: "Add trunk rotation"
+- assertVisible: "Trunk rotation"
+- stopRecording
+- stopApp

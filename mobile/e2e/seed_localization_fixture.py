@@ -93,11 +93,11 @@ def synthetic_png() -> bytes:
     return b"\x89PNG\r\n\x1a\n" + png_chunk(b"IHDR", header) + png_chunk(b"IDAT", zlib.compress(rows, 9)) + png_chunk(b"IEND", b"")
 
 
-def fixture() -> dict:
+def fixture(photo_only: bool = False) -> dict:
     ident = "1796212800000-e2efixture"
     captured = FIXTURE_DATE
     rotation = {}
-    for region, degrees in (("upperThoracic", -7.4), ("mainThoracic", 3.2), ("lumbar", 2.6)):
+    for region, degrees in (() if photo_only else (("upperThoracic", -7.4), ("mainThoracic", 3.2), ("lumbar", 2.6))):
         rotation[region] = {
             "region": region,
             "degrees": degrees,
@@ -159,6 +159,7 @@ def main() -> int:
     )
     parser.add_argument("--simulator-id", required=True, help="Explicit UDID of a booted iOS Simulator (physical devices are unsupported).")
     parser.add_argument("--bundle-id", required=True, help="Must be the installed SpineTest bundle ID: org.spinetest.")
+    parser.add_argument("--photo-only", action="store_true", help="Seed an assessment with no trunk-rotation readings.")
     args = parser.parse_args()
     if args.bundle_id != APP_ID:
         parser.error(f"--bundle-id must be {APP_ID}")
@@ -174,7 +175,7 @@ def main() -> int:
         if ASSESSMENTS_KEY in manifest:
             raise RuntimeError("Refusing to overwrite existing assessments. Use a clean simulator and rerun onboarding.")
 
-        assessment = fixture()
+        assessment = fixture(photo_only=args.photo_only)
         photo_dir = container / "Documents" / "assessments"
         photo_path = photo_dir / assessment["photo"]["filename"]
         if photo_path.exists():
