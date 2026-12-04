@@ -19,14 +19,14 @@ tags:
 - takeScreenshot: alignment-before-selection-en
 - startRecording: alignment-point-explanation-en
 - tapOn: "Landmark 1: Base of neck"
-- assertVisible: "1. Base of neck ›"
-- tapOn: "1. Base of neck ›"
+- assertVisible: "Read about Base of neck"
+- tapOn: "Read about Base of neck"
 - assertVisible: "One of the two spinal marks that define the dashed neck-to-lower-back reference."
 - takeScreenshot: alignment-after-explanation-en
 - tapOn: "Close landmark explanation"
 - assertNotVisible: "One of the two spinal marks that define the dashed neck-to-lower-back reference."
 - tapOn: "Landmark 5: Right shoulder blade"
-- assertVisible: "5. Right shoulder blade ›"
-- tapOn: "5. Right shoulder blade ›"
+- assertVisible: "Read about Right shoulder blade"
+- tapOn: "Read about Right shoulder blade"
 - assertVisible: "The person’s right shoulder-blade tip. Compare its photo height and distance from the spinal reference with the left mark."
 - stopRecording
