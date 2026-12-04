@@ -39,6 +39,16 @@ def altool_succeeded(response):
             and bool(response['success-message'].strip())
             and response.get('product-errors', []) == [])
 
+def parse_altool_response(output):
+    """Find a JSON response even when altool prefixes it with diagnostics."""
+    decoder=json.JSONDecoder()
+    for index,char in enumerate(output):
+        if char!='{': continue
+        try: response,_=decoder.raw_decode(output[index:])
+        except json.JSONDecodeError: continue
+        if altool_succeeded(response): return response
+    return None
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('ipa'); p.add_argument('manifest'); p.add_argument('output_dir', nargs='?')
@@ -61,14 +71,21 @@ def main():
         key.chmod(0o600)
         cmd=['xcrun','altool','--upload-app','--type','ios','--file',str(ipa),'--apiKey',os.environ['ASC_KEY_ID'],'--apiIssuer',os.environ['ASC_ISSUER_ID'],'--output-format','json']
         print('Uploading IPA to App Store Connect.',flush=True)
-        cp=subprocess.run(cmd,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,env={**os.environ,'API_PRIVATE_KEYS_DIR':str(private_dir)})
-        if cp.returncode:
-            raise SystemExit(f'App Store Connect upload failed (altool exit {cp.returncode}); upload_started remains recorded. Inspect App Store Connect before retrying.')
-        try: response=json.loads(cp.stdout)
-        except json.JSONDecodeError: raise SystemExit('altool returned success without valid JSON; upload_started remains recorded')
-        delivery=delivery_id(response)
-        if not altool_succeeded(response): raise SystemExit('altool response did not confirm upload success; upload_started remains recorded. Inspect App Store Connect before retrying.')
+        cp=subprocess.run(cmd,text=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE,env={**os.environ,'API_PRIVATE_KEYS_DIR':str(private_dir)})
+        # altool has emitted diagnostics alongside its JSON on both streams.
+        # Only explicit success JSON confirms success; exit 0 alone does not.
+        response=parse_altool_response(cp.stdout) or parse_altool_response(cp.stderr)
+        explicit_success=cp.returncode==0 and response is not None
+        delivery=delivery_id(response) if explicit_success else None
+        if not explicit_success:
+            # The upload is non-idempotent, so reconcile with the exact build
+            # before deciding it failed. Never print or persist altool output.
+            build=release.find_build(release.ASC(),m)
+            state=(build or {}).get('attributes',{}).get('processingState')
+            if not build or state not in ('VALID','PROCESSING'):
+                raise SystemExit('altool did not confirm upload success and no acceptable exact build exists; upload_started remains recorded. Inspect App Store Connect before retrying.')
         receipt={'delivery_id':delivery,'version':checked['version'],'build_number':checked['build_number'],'sha256':checked['sha256'],'ipa_path':str(ipa),'result':'success'}
+        if not explicit_success: receipt['confirmed_by']='app_store_connect'
         receipt_path=out/'upload-receipt.json'
         receipt_path.write_text(json.dumps(receipt,indent=2)+'\n')
         receipt_path.chmod(0o600)
