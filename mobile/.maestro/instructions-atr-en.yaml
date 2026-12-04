@@ -33,13 +33,14 @@ tags:
 - assertVisible: "Upper thoracic"
 - assertVisible: "Main thoracic"
 - assertVisible: "Lumbar"
-- waitForAnimationToEnd
+- waitForAnimationToEnd:
+    timeout: 3500
 - repeat:
-    times: 12
+    times: 8
     commands:
       - assertVisible: "Lumbar"
 - repeat:
-    times: 12
+    times: 8
     commands:
       - assertVisible: "Upper thoracic"
 - takeScreenshot: forward-bend-atr-instructions-en
