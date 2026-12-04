@@ -20,11 +20,12 @@ tags:
 - assertVisible: "목 아래 설명 보기"
 - tapOn: "목 아래 설명 보기"
 - assertVisible: "점선 목-허리 아래 기준선의 위쪽 끝을 이루는 척추 표시입니다."
-- takeScreenshot: alignment-after-explanation-ko
 - tapOn: "기준점 설명 닫기"
 - assertNotVisible: "점선 목-허리 아래 기준선의 위쪽 끝을 이루는 척추 표시입니다."
 - tapOn: "기준점 4: 왼쪽 어깨뼈"
 - assertVisible: "왼쪽 어깨뼈 설명 보기"
 - tapOn: "왼쪽 어깨뼈 설명 보기"
 - assertVisible: "검사 대상자의 왼쪽 어깨뼈 아래끝입니다. 사진에서 높이와 척추 기준선까지의 거리를 오른쪽 표시와 비교할 수 있습니다."
+- scroll
+- takeScreenshot: alignment-after-explanation-ko
 - stopRecording

@@ -22,11 +22,12 @@ tags:
 - assertVisible: "Read about Base of neck"
 - tapOn: "Read about Base of neck"
 - assertVisible: "One of the two spinal marks that define the dashed neck-to-lower-back reference."
-- takeScreenshot: alignment-after-explanation-en
 - tapOn: "Close landmark explanation"
 - assertNotVisible: "One of the two spinal marks that define the dashed neck-to-lower-back reference."
 - tapOn: "Landmark 5: Right shoulder blade"
 - assertVisible: "Read about Right shoulder blade"
 - tapOn: "Read about Right shoulder blade"
 - assertVisible: "The person’s right shoulder-blade tip. Compare its photo height and distance from the spinal reference with the left mark."
+- scroll
+- takeScreenshot: alignment-after-explanation-en
 - stopRecording
