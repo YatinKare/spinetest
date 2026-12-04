@@ -28,6 +28,5 @@ tags:
 - assertVisible: "Read about Right shoulder blade"
 - tapOn: "Read about Right shoulder blade"
 - assertVisible: "The person’s right shoulder-blade tip. Compare its photo height and distance from the spinal reference with the left mark."
-- scroll
 - takeScreenshot: alignment-after-explanation-en
 - stopRecording

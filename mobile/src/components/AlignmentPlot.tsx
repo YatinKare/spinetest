@@ -129,7 +129,9 @@ export function AlignmentPlot({ assessment }: { assessment: Assessment }) {
           {t("Horizontal offset (% of reference length)")}
         </SvgText>
       </Svg>
-      <Text style={styles.small}>{t("Horizontal zero is the neck-to-lower-back midpoint; vertical zero is the base of the neck. Values are photo-coordinate percentages of that reference length.")}</Text>
+      {!selectedLandmark && (
+        <Text style={styles.small}>{t("Horizontal zero is the neck-to-lower-back midpoint; vertical zero is the base of the neck. Values are photo-coordinate percentages of that reference length.")}</Text>
+      )}
       {selectedLandmark && !explanationOpen && (
         <Pressable
           accessibilityRole="button"
