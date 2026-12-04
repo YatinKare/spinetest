@@ -228,7 +228,11 @@ export function StandingFlow({
                 <View
                   style={[
                     styles.card,
-                    { backgroundColor: "#E8EEFF", minHeight: 260 },
+                    {
+                      backgroundColor: "#F1EFEA",
+                      borderColor: "#E1DED7",
+                      minHeight: 260,
+                    },
                   ]}
                 >
                   {page === i ? (

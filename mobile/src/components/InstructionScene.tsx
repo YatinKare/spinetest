@@ -2,9 +2,10 @@ import React, { useCallback, useEffect } from "react";
 import { AccessibilityInfo, AppState, StyleSheet, View } from "react-native";
 import {
   Camera,
-  DefaultLight,
+  EnvironmentalLight,
   FilamentScene,
   FilamentView,
+  Light,
   useAnimator,
   useModel,
   type RenderCallback,
@@ -41,7 +42,16 @@ export function InstructionScene({
       accessibilityLabel={accessibilityLabel}
       style={[sceneStyles.frame, { height }]}
     >
-      <FilamentScene>
+      <FilamentScene
+        antiAliasing="FXAA"
+        ambientOcclusionOptions={{
+          enabled: true,
+          radius: 0.14,
+          intensity: 0.72,
+          power: 1.1,
+          quality: "MEDIUM",
+        }}
+      >
         <SceneModel
           source={modelSource}
           pose={pose}
@@ -69,6 +79,7 @@ function SceneModel({
   const { renderableManager, transformManager } = useFilamentContext();
   const elapsed = useSharedValue(0);
   const completed = useSharedValue(false);
+  const initialPoseApplied = useSharedValue(false);
   const appIsActive = useSharedValue(AppState.currentState === "active");
   const reduceMotion = useSharedValue(true);
   const motionPreferenceReady = useSharedValue(false);
@@ -88,12 +99,16 @@ function SceneModel({
 
     const phone = model.asset.getFirstEntityByName("operator-phone");
     if (phone != null) {
-      const [x, , z] = phonePlacement[region];
-      transformManager.setEntityPosition(
-        phone,
-        [x, phonePlacement[region][1], z],
-        false,
-      );
+      const placement = phonePlacement[region];
+      const [qx, qy, qz, qw] = placement.rotation;
+      const angle = 2 * Math.acos(Math.max(-1, Math.min(1, qw)));
+      const sinHalfAngle = Math.sqrt(Math.max(0, 1 - qw * qw));
+      const axis: [number, number, number] = sinHalfAngle < 1e-6
+        ? [0, 1, 0]
+        : [qx / sinHalfAngle, qy / sinHalfAngle, qz / sinHalfAngle];
+      transformManager.setEntityRotation(phone, angle, axis, false);
+      // Translation * rotation keeps the selected pose's flat phone orientation.
+      transformManager.setEntityPosition(phone, placement.position, true);
     }
   });
 
@@ -141,6 +156,12 @@ function SceneModel({
         return;
       }
       if (!appIsActive.value || completed.value) return;
+      if (!initialPoseApplied.value) {
+        animator.applyAnimation(0, 0);
+        animator.updateBoneMatrices();
+        initialPoseApplied.value = true;
+        return;
+      }
 
       const frameDelta = Math.max(0, Math.min(timeSinceLastFrame, 0.05));
       elapsed.value = Math.min(duration, elapsed.value + frameDelta);
@@ -148,12 +169,41 @@ function SceneModel({
       animator.updateBoneMatrices();
       if (elapsed.value >= duration) completed.value = true;
     },
-    [animator, appIsActive, completed, elapsed, motionPreferenceReady, play, reduceMotion],
+    [
+      animator,
+      appIsActive,
+      completed,
+      elapsed,
+      initialPoseApplied,
+      motionPreferenceReady,
+      play,
+      reduceMotion,
+    ],
   );
 
   return (
     <FilamentView style={sceneStyles.canvas} renderCallback={renderCallback}>
-      <DefaultLight />
+      <EnvironmentalLight source={{ uri: "RNF_default_env_ibl.ktx" }} intensity={10_000} />
+      <Light
+        type="directional"
+        intensity={8_500}
+        colorKelvin={5_200}
+        direction={[-0.38, -0.72, -0.58]}
+        castShadows={false}
+      />
+      <Light
+        type="point"
+        intensity={520}
+        position={[1.2, 1.5, 1.25]}
+        falloffRadius={3}
+      />
+      <Light
+        type="point"
+        intensity={680}
+        colorKelvin={7_200}
+        position={[-1.1, 1.65, -0.7]}
+        falloffRadius={2.6}
+      />
       <Camera
         cameraPosition={
           pose === "standing" ? [0, 1.03, 2.75] : [1.1, 1.95, 1.6]
@@ -171,20 +221,32 @@ const regionNodeName: Record<Region, string> = {
   lumbar: "lumbar",
 };
 const regionOrder: Region[] = ["upperThoracic", "mainThoracic", "lumbar"];
-const phonePlacement: Record<Region, [number, number, number]> = {
-  upperThoracic: [0, 0.56, 0.19],
-  mainThoracic: [0, 0.35, 0.19],
-  lumbar: [0, 0.11, 0.19],
+const phonePlacement: Record<Region, {
+  position: [number, number, number];
+  rotation: [number, number, number, number];
+}> = {
+  upperThoracic: {
+    position: [0, 0.44418, -0.00821411],
+    rotation: [0, 1, 0, 0],
+  },
+  mainThoracic: {
+    position: [0, 0.0736, -0.1436914],
+    rotation: [0, 1, 0, 0],
+  },
+  lumbar: {
+    position: [0, -0.21228345, -0.12823326],
+    rotation: [0, 0.99634143, 0.08546196, 0],
+  },
 };
-const selectedRegionColor: [number, number, number, number] = [0.07, 0.2, 0.95, 1];
-const otherRegionColor: [number, number, number, number] = [0.42, 0.53, 0.72, 1];
+const selectedRegionColor: [number, number, number, number] = [0.18, 0.38, 0.5, 1];
+const otherRegionColor: [number, number, number, number] = [0.62, 0.66, 0.65, 1];
 
 const sceneStyles = StyleSheet.create({
   frame: {
     width: "100%",
     overflow: "hidden",
     borderRadius: 18,
-    backgroundColor: "#E8EEFF",
+    backgroundColor: "#F1EFEA",
   },
-  canvas: { flex: 1, backgroundColor: "#E8EEFF" },
+  canvas: { flex: 1, backgroundColor: "#F1EFEA" },
 });
