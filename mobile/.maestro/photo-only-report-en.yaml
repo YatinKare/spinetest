@@ -39,9 +39,8 @@ appId: org.spinetest
 - tapOn: "Create photo report"
 - tapOn: "Create photo-only report"
 - assertVisible: "PDF preview"
-- assertVisible: "Upper thoracic Not recorded"
-- assertVisible: "Main thoracic Not recorded"
-- assertVisible: "Lumbar Not recorded"
+- assertVisible: "Thoracic \\(T1–T12\\) Not recorded"
+- assertVisible: "Lumbar \\(L1–L5\\) Not recorded"
 - takeScreenshot: photo-only-report-en-after
 - tapOn: "‹ Done"
 - tapOn: "Analysis"
