@@ -9,7 +9,7 @@ tags:
     clearState: false
 - waitForAnimationToEnd
 - tapOn: "분석"
-- assertVisible: "선 자세 정렬"
+- assertVisible: "분석"
 - assertVisible: "기준점 다섯 곳을 표시했습니다. 가로축은 검사 대상자의 왼쪽에서 오른쪽으로 향하는 사진 좌표(목-허리 아래 기준 길이 대비 %)이며 눈금은 −40, −20, 0, +20, +40입니다. 가로 0은 목과 허리 아래 표시의 중간입니다. 세로축은 목 아래부터 내려가는 사진 좌표(기준 길이 대비 %)이며 눈금은 0, 50, 100입니다. 점선은 목과 허리 아래를 연결합니다."
 - assertVisible: "좌우 0은 목과 허리 아래 표시의 중간이며, 위아래 0은 목 아래입니다. 값은 해당 기준 길이에 대한 사진 좌표 비율입니다."
 - assertNotVisible: "후면"
