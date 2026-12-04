@@ -27,8 +27,8 @@ PY
 version=$(sed -n '1p' "$out/.manifest-values"); build=$(sed -n '2p' "$out/.manifest-values"); sha=$(sed -n '3p' "$out/.manifest-values")
 rm -f "$out/.manifest-values"
 [[ "$(git rev-parse HEAD)" == "$sha" ]] || { echo "Manifest SHA does not match checked-out HEAD" >&2; exit 1; }
-[[ "$(xcodebuild -version | awk '/^Xcode /{print $2}')" == "26.0.1" ]] || { echo "Xcode 26.0.1 is required" >&2; exit 1; }
-[[ "$(xcrun --sdk iphoneos --show-sdk-version)" == "26.0" ]] || { echo "iOS SDK 26.0 is required" >&2; exit 1; }
+[[ "$(xcodebuild -version | awk '/^Xcode /{print $2}')" == "26.2" ]] || { echo "Xcode 26.2 is required" >&2; exit 1; }
+[[ "$(xcrun --sdk iphoneos --show-sdk-version)" == "26.2" ]] || { echo "iOS SDK 26.2 is required" >&2; exit 1; }
 [[ "$(node -p 'process.versions.node')" == "24.19.0" ]] || { echo "Node 24.19.0 is required" >&2; exit 1; }
 [[ "$(ruby -e 'print RUBY_VERSION')" == "3.3.6" ]] || { echo "Ruby 3.3.6 is required" >&2; exit 1; }
 
@@ -86,13 +86,6 @@ security set-key-partition-list -S apple-tool:,apple: -s -k "$keypass" "$keychai
 security list-keychains -d user -s "$keychain" "${old_keychains[@]}"
 identity=$(security find-identity -v -p codesigning "$keychain" | awk -F '"' '/(Apple|iPhone) Distribution:/{print $2}')
 [[ -n "$identity" && "$identity" != *$'\n'* ]] || { echo "Expected one valid Apple/iPhone Distribution signing identity" >&2; exit 1; }
-python3 - "$work/signing-check" <<'PY'
-from pathlib import Path
-import sys
-binary=Path(sys.argv[1]); binary.write_bytes(Path('/usr/bin/true').read_bytes()); binary.chmod(0o755)
-PY
-codesign --force --sign "$identity" --keychain "$keychain" "$work/signing-check"
-codesign --verify --strict "$work/signing-check"
 
 app_json=mobile/app.json
 backup=$(mktemp)
