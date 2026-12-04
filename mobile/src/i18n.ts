@@ -5,6 +5,9 @@ import { initReactI18next } from "react-i18next";
 // Domain identifiers and saved assessment data never use these labels as keys.
 const en: Record<string, string> = {
   "Could not save language": "Could not save language",
+  "Trunk rotation not recorded": "Trunk rotation not recorded",
+  "{{regions}} trunk-rotation data is missing. Recording trunk rotation adds observations to the report.": "{{regions}} trunk-rotation data is missing. Recording trunk rotation adds observations to the report.",
+  "Create photo-only report": "Create photo-only report",
   SpineTest: "SpineTest", "Before you begin": "Before you begin",
   "Language": "Language", "Begin calibration": "Begin calibration", "Regional rotation": "Regional rotation",
   "Standing photo and three trunk-rotation readings recorded": "Standing photo and three trunk-rotation readings recorded", "Standing photo recorded · trunk rotation incomplete": "Standing photo recorded · trunk rotation incomplete",
@@ -117,6 +120,9 @@ const en: Record<string, string> = {
 
 const ko: Record<string, string> = {
   "Could not save language": "언어 설정을 저장하지 못했습니다",
+  "Trunk rotation not recorded": "몸통 회전이 기록되지 않았습니다",
+  "{{regions}} trunk-rotation data is missing. Recording trunk rotation adds observations to the report.": "{{regions}} 부위의 몸통 회전 데이터가 없습니다. 몸통 회전을 기록하면 보고서에 관찰 내용이 추가됩니다.",
+  "Create photo-only report": "사진만으로 보고서 만들기",
   "Before you begin": "시작하기 전에", "An operator guides each step": "진행자가 각 단계를 안내합니다",
   Language: "언어", "Begin calibration": "보정 시작", "Regional rotation": "부위별 회전",
   "Standing photo and three trunk-rotation readings recorded": "선 자세 사진과 세 부위 몸통 회전이 기록되었습니다", "Standing photo recorded · trunk rotation incomplete": "선 자세 사진 기록 완료 · 몸통 회전 미완료",
