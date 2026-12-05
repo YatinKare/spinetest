@@ -13,6 +13,7 @@ import {
   useWorkletEffect,
 } from "react-native-filament";
 import { useSharedValue } from "react-native-worklets-core";
+import generatedPlacements from "../../assets/models/forward-bend-placements.json";
 import { type Region } from "../domain/assessment";
 
 const standingModel = require("../../assets/models/standing-instruction.glb");
@@ -76,8 +77,9 @@ function SceneModel({
 }) {
   const model = useModel(source);
   const animator = useAnimator(model);
-  const { renderableManager, transformManager } = useFilamentContext();
+  const { renderableManager, transformManager, camera, view } = useFilamentContext();
   const elapsed = useSharedValue(0);
+  const cameraElapsed = useSharedValue(0);
   const completed = useSharedValue(false);
   const initialPoseApplied = useSharedValue(false);
   const appIsActive = useSharedValue(AppState.currentState === "active");
@@ -107,7 +109,7 @@ function SceneModel({
         ? [0, 1, 0]
         : [qx / sinHalfAngle, qy / sinHalfAngle, qz / sinHalfAngle];
       transformManager.setEntityRotation(phone, angle, axis, false);
-      // Translation * rotation keeps the selected pose's flat phone orientation.
+      // Selected zone uses the same upright, screen-facing-operator hold.
       transformManager.setEntityPosition(phone, placement.position, true);
     }
   });
@@ -139,6 +141,16 @@ function SceneModel({
   const renderCallback = useCallback<RenderCallback>(
     ({ timeSinceLastFrame }) => {
       "worklet";
+      if (pose === "forwardBend") {
+        if (appIsActive.value && motionPreferenceReady.value && play && !reduceMotion.value)
+          cameraElapsed.value = Math.min(6.8, cameraElapsed.value + Math.max(0, Math.min(timeSinceLastFrame, 0.05)));
+        const fraction = Math.max(0, Math.min(1, (cameraElapsed.value - 1.2) / 5.6));
+        const pan = play && !reduceMotion.value ? Math.sin(Math.PI * fraction) ** 2 : 0;
+        // Sweep to the charger-port side, pause naturally at the eased midpoint,
+        // then return to the same overview. Background/reduced-motion stays still.
+        camera.setLensProjection(28 + 4 * pan, view.getAspectRatio(), 0.1, 100);
+        camera.lookAt([1.1 - 2.7 * pan, 1.95 - 0.25 * pan, 1.6], [0, 0.65, -0.3], [0, 1, 0]);
+      }
       if (
         !motionPreferenceReady.value ||
         animator == null ||
@@ -171,6 +183,10 @@ function SceneModel({
     },
     [
       animator,
+      camera,
+      view,
+      pose,
+      cameraElapsed,
       appIsActive,
       completed,
       elapsed,
@@ -204,13 +220,13 @@ function SceneModel({
         position={[-1.1, 1.65, -0.7]}
         falloffRadius={2.6}
       />
-      <Camera
+      {pose === "standing" && <Camera
         cameraPosition={
           pose === "standing" ? [0, 1.03, 2.75] : [1.1, 1.95, 1.6]
         }
         cameraTarget={pose === "standing" ? [0, 1.03, 0] : [0, 0.65, -0.3]}
         cameraUp={[0, 1, 0]}
-      />
+      />}
     </FilamentView>
   );
 }
@@ -220,19 +236,17 @@ const regionNodeName: Record<Region, string> = {
   lumbar: "lumbar",
 };
 const regionOrder: Region[] = ["thoracic", "lumbar"];
-const phonePlacement: Record<Region, {
-  position: [number, number, number];
-  rotation: [number, number, number, number];
-}> = {
+const phonePlacement = {
   thoracic: {
-    position: [0, 0.0736, -0.1436914],
-    rotation: [0, 1, 0, 0],
+    position: generatedPlacements.thoracic.position as [number, number, number],
+    rotation: generatedPlacements.thoracic.rotation as [number, number, number, number],
   },
   lumbar: {
-    position: [0, -0.21228345, -0.12823326],
-    rotation: [0, 0.99634143, 0.08546196, 0],
+    position: generatedPlacements.lumbar.position as [number, number, number],
+    rotation: generatedPlacements.lumbar.rotation as [number, number, number, number],
   },
 };
+export const phoneSideColors = { charger: "#EB7A24", opposite: "#1AA3B0" };
 const selectedRegionColor: [number, number, number, number] = [0.18, 0.38, 0.5, 1];
 const otherRegionColor: [number, number, number, number] = [0.62, 0.66, 0.65, 1];
 

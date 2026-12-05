@@ -129,6 +129,22 @@ def append_phone(d,binary,anchor):
  box(0,0.0,0,0.284,0.124,0.016,case_mat)
  # Inset upper face is visually legible; phone lies lengthwise across back.
  box(0,0.0,0.0084,0.258,0.106,0.0008,screen_mat)
+ # Charger is on the person's left (-X in the final world pose). Translucent
+ # nested edge shells soften each distinct side color without texture assets.
+ for side, rgb, label in [(-1,[0.92,0.48,0.14],'charger'),(1,[0.10,0.64,0.69],'opposite')]:
+  for layer in range(4):
+   alpha=[0.60,0.22,0.10,0.04][layer]
+   mat=add_mat(label+' soft highlight '+str(layer),[*rgb,alpha],0.7)
+   d['materials'][mat]['alphaMode']='BLEND'
+   box(side*0.133,0,0,0.022+layer*0.008,0.12+layer*0.008,0.020+layer*0.006,mat)
+   d['nodes'][-1]['name']=label+'-highlight-'+str(layer)
+ port_mat=add_mat('Charging port',[0.025,0.035,0.045,1],0.8)
+ box(-0.1425,-0.005,0,0.002,0.030,0.008,port_mat)
+ d['nodes'][-1]['name']='charger-port'
+ thumb_mat=add_mat('Operator thumbs',[0.70,0.62,0.51,1],0.9)
+ for side in [-1,1]:
+  box(side*0.045,-0.062,0.010,0.027,0.030,0.026,thumb_mat)
+  d['nodes'][-1]['name']='operator-thumb-'+str(side)
  # Broad two-zone surface bands use separate materials for selection.
  for name, y, h in [('thoracic', 0.25, 0.40), ('lumbar', -0.20, 0.22)]:
   mat=add_mat(name+' zone',[0.62,0.66,0.65,1],0.8)
@@ -375,6 +391,18 @@ def build(name,bend=False):
  if bend:
   placements=phone_anchor_placements(d,final)
   calibrate_phone_clearance(d,binary,placements)
+  # Keep the screen vertical in the final pose and lift its center by half the
+  # phone height so its long bottom edge rests above the calibrated back point.
+  spine=node_index(d,'spine_03')
+  spine_q=world_fk(d,final)(spine)[1]
+  inverse_spine=qinv(spine_q)
+  for placement in placements.values():
+   placement['position']=vadd(vadd(placement['position'],qrot(placement['rotation'],[0,0,0.0088])),qrot(inverse_spine,[0,0.062,0]))
+   placement['edgeClearanceMeters']=placement.pop('clearanceMeters')
+   placement['rotation']=inverse_spine
+   placement['hold']='upright-landscape-charger-left'
+  d['nodes'][phone]['translation']=placements['thoracic']['position']
+  d['nodes'][phone]['rotation']=placements['thoracic']['rotation']
   d.setdefault('extras',{})['phonePlacements']=placements
  # Store animation samples; targets include spine and both two-bone arms.
  anim_targets=sorted(set().union(*(p.keys() for p,_ in poses)))

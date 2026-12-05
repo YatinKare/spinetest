@@ -1,7 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AppState, Linking, ScrollView, Text, View } from "react-native";
+import { AppState, BackHandler, Linking, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DeviceMotion } from "expo-sensors";
+import * as ScreenOrientation from "expo-screen-orientation";
+import { RotatePhoneTransition } from "./RotatePhoneTransition";
 import * as Haptics from "expo-haptics";
 import {
   type Assessment,
@@ -10,7 +13,7 @@ import {
   regions,
 } from "../domain/assessment";
 import {
-  fusedTilt, RepositionGate, SteadyCapture,
+  fusedTilt, isOppositeLandscape, RepositionGate, SteadyCapture,
   CALIBRATION_ACCELERATION_CAP, READING_ACCELERATION_CAP, ROTATION_SPEED_CAP,
   CALIBRATION_CROSS_TILT_CAP, READING_CROSS_TILT_CAP,
   CALIBRATION_ANGLE_CAP, READING_ANGLE_CAP,
@@ -36,7 +39,54 @@ async function motionAvailable() {
   }
 }
 
-export function RotationFlow({
+type RotationProps = {
+  assessment: Assessment;
+  onSave: (reading: RotationReading) => Promise<void>;
+  onClose: () => void;
+};
+
+export function RotationFlow(props: RotationProps) {
+  const { t } = useTranslation();
+  const [mode, setMode] = useState<"entering" | "active" | "exiting">("entering");
+  const [orientationError, setOrientationError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const close = useRef(props.onClose);
+  close.current = props.onClose;
+  useEffect(() => {
+    let disposed = false;
+    const timer = setTimeout(() => {
+      // Interface landscape-left puts the charging port on the person's left.
+      const lock = mode === "entering" ? ScreenOrientation.OrientationLock.LANDSCAPE_LEFT : ScreenOrientation.OrientationLock.PORTRAIT_UP;
+      void ScreenOrientation.lockAsync(lock).then(() => {
+        if (disposed) return;
+        if (mode === "entering") setMode("active");
+        else if (mode === "exiting") close.current();
+      }).catch(() => { if (!disposed) setOrientationError(true); });
+    }, 1300);
+    if (mode === "active") clearTimeout(timer);
+    return () => { disposed = true; clearTimeout(timer); };
+  }, [mode, attempt]);
+  useEffect(() => () => {
+    void ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {});
+  }, []);
+  if (mode !== "active") return (
+    <View style={styles.screen}>
+      <RotatePhoneTransition key={mode} toLandscape={mode === "entering"} />
+      {orientationError && <View style={{ padding: 20, gap: 8 }}>
+        <Text accessibilityRole="alert" style={styles.error}>{t("Could not rotate the screen. Try again.")}</Text>
+        <Button label={t("Retry")} onPress={() => { setOrientationError(false); setAttempt((n) => n + 1); }} />
+        <Button secondary label={t("Done")} onPress={() => {
+          setOrientationError(false);
+          if (mode === "exiting") close.current();
+          else { setMode("exiting"); setAttempt((n) => n + 1); }
+        }} />
+      </View>}
+    </View>
+  );
+  return <RotationSession {...props} onClose={() => setMode("exiting")} />;
+}
+
+function RotationSession({
   assessment,
   onSave,
   onClose,
@@ -46,6 +96,10 @@ export function RotationFlow({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const landscape = width > height;
+  const [checked, setChecked] = useState<number[]>([]);
   const firstMissing = regions.findIndex((r) => !assessment.rotation[r]);
   const [phase, setPhase] = useState<Phase>("intro"),
     phaseRef = useRef<Phase>("intro");
@@ -173,9 +227,9 @@ export function RotationFlow({
       subscription.current = DeviceMotion.addListener((event) => {
         lastEvent.current = Date.now();
         if (AppState.currentState !== "active" || saving.current || pendingReading.current) return;
-        const sample =
+        const motionInput =
           event.acceleration && event.rotationRate
-            ? fusedTilt({
+            ? {
                 at: event.accelerationIncludingGravity.timestamp * 1000,
                 acceleration: event.acceleration,
                 accelerationIncludingGravity:
@@ -185,8 +239,9 @@ export function RotationFlow({
                   event.rotationRate.beta,
                   event.rotationRate.gamma,
                 ),
-              })
+              }
             : null;
+        const sample = motionInput ? fusedTilt(motionInput) : null;
         const currentPhase = phaseRef.current;
         if (currentPhase === "reposition") {
           if (gate.current.update(sample)) {
@@ -202,7 +257,9 @@ export function RotationFlow({
         );
         setSensorHint(
           !sample
-            ? "Keep the screen facing up"
+            ? motionInput && isOppositeLandscape(motionInput)
+              ? "Flip phone · charging port toward person’s left"
+              : "Hold upright · charging port toward person’s left"
             : Math.abs(sample.crossTilt) >
                 (currentPhase === "calibration" ? CALIBRATION_CROSS_TILT_CAP : READING_CROSS_TILT_CAP)
               ? "Keep the long edge across the back"
@@ -269,39 +326,49 @@ export function RotationFlow({
       if (mounted.current) setBusy(false);
     }
   }
+  useEffect(() => {
+    const handler = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (!saving.current) onClose();
+      return true;
+    });
+    return () => handler.remove();
+  }, [onClose]);
+  const setupSteps = [
+    "2 people required. Operator: explain each step before you begin.",
+    "Feet hip-width apart, side by side, knees fully extended. Hands together; bend forward comfortably. Stop if painful or unsteady.",
+    "Case off. Hold upright in landscape, screen facing you. Charging port toward the person’s left.",
+    "Rest the long bottom edge lightly across the back. Both thumbs on the edge, spine in the gap.",
+    "Thoracic T1–T12: place at the most prominent rib hump.",
+    "Lumbar L1–L5: place at the most prominent lumbar muscle prominence.",
+  ];
   const region = regions[regionIndex]!;
   return (
-    <View style={styles.screen}>
-      <Header title={t("Trunk rotation")} onBack={onClose} backDisabled={busy} backLabel={t("Done")} />
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.eyebrow}>{t("TRUNK ROTATION")}</Text>
-        <Text style={styles.title}>
+    <View style={[styles.screen, { paddingLeft: insets.left, paddingRight: insets.right }]}>
+      <Header title="" onBack={onClose} backDisabled={busy} backLabel={t("Done")} />
+      <View style={{ flex: 1, flexDirection: landscape ? "row" : "column", paddingHorizontal: 16, gap: 18 }}>
+        {landscape && phase !== "calibration" && <View style={{ width: "42%", justifyContent: "center" }}>
+          <ForwardBendGuide region={region} compact height={Math.max(80, height - 260)} />
+        </View>}
+      <ScrollView testID="rotation-setup-scroll" style={{ flex: 1 }} contentContainerStyle={[styles.content, { paddingHorizontal: 4, paddingTop: 4, gap: 10 }]}>
+        <Text accessibilityRole="header" style={[styles.title, { fontSize: phase === "intro" ? 28 : 22 }]}>
           {phase === "intro"
-            ? t("2 people required")
+            ? t("Trunk rotation")
             : phase === "calibration"
               ? t("Calibrate on a level surface")
               : t(regionLabels[region])}
         </Text>
         {phase === "intro" && (
           <>
-            <Text style={styles.subtitle}>
-              {t("Operator: read these steps and explain them to the person.")}
-            </Text>
-            <View style={styles.card}>
-              <ForwardBendGuide animated />
-              <Text style={styles.body}>
-                {t("Feet together, knees straight, hands together. Bend forward comfortably. Stop if painful or unsteady.")}
-              </Text>
+            {!landscape && <ForwardBendGuide region={region} />}
+            <View style={{ gap: 6 }}>
+              {setupSteps.map((step, index) => (
+                <Pressable key={step} testID={`rotation-setup-${index + 1}`} accessibilityLabel={`${index + 1}. ${t(step)}`} accessibilityRole="checkbox" accessibilityState={{ checked: checked.includes(index) }} onPress={() => setChecked((current) => current.includes(index) ? current.filter((i) => i !== index) : [...current, index])} style={{ flexDirection: "row", alignItems: "flex-start", gap: 10, paddingVertical: 8, minHeight: 44 }}>
+                  <Text style={{ color: checked.includes(index) ? colors.blue : colors.muted, fontSize: 21 }}>{checked.includes(index) ? "☑" : "☐"}</Text>
+                  <Text style={[styles.body, { flex: 1, fontSize: 15 }]}>{index + 1}. {t(step)}</Text>
+                </Pressable>
+              ))}
             </View>
-            <View style={styles.card}>
-              <Text style={styles.h2}>{t("Phone placement")}</Text>
-              <Text style={styles.body}>
-                {t("Remove the case. Screen up, long edge across the back, phone top toward the person’s left. Keep this orientation.")}
-              </Text>
-              <Text style={styles.body}>
-                {t("Rest lightly without pressing. Hold still for 2 seconds. A vibration confirms each automatic reading.")}
-              </Text>
-            </View>
+            <Text style={styles.small}>{t("Rest lightly without pressing. Hold still for 2 seconds. A vibration confirms each automatic reading.")}</Text>
             <Text style={styles.small}>
               {t("Phone tilt depends on placement. It is an observation, not a clinical scoliosis diagnosis.")}
             </Text>
@@ -310,7 +377,7 @@ export function RotationFlow({
         {phase === "calibration" && (
           <>
             <Text style={styles.subtitle}>
-              {t("Place the phone screen-up on a known level surface. Do not touch it while the progress fills.")}
+              {t("Stand the long bottom edge on a level table, screen facing you, charging port to your left. Keep it steady.")}
             </Text>
             <Text style={styles.small}>
               {t("Calibration records automatically. Then lift and reposition the phone on the back.")}
@@ -318,13 +385,13 @@ export function RotationFlow({
           </>
         )}
         {(phase === "reading" || phase === "reposition") && (
-          <Text accessibilityLiveRegion="polite" style={styles.subtitle}>
+          <Text accessibilityLiveRegion="polite" style={[styles.subtitle, { fontSize: 14, lineHeight: 20 }]}>
             {t("Reading {{current}}/3 · take 3 readings in this zone", { current: readingNumber })}
           </Text>
         )}
         {phase === "reposition" && (
           <>
-            <ForwardBendGuide region={region} />
+            {!landscape && <ForwardBendGuide region={region} />}
             <View style={styles.card}>
               <Text style={styles.h2}>{t("Lift, then reposition")}</Text>
               <Text style={styles.body}>
@@ -340,19 +407,19 @@ export function RotationFlow({
               </Text>
             </View>
             <Text style={styles.small}>
-              {t("Screen up · long edge across back · phone top toward person’s left")}
+              {t("Upright landscape · charging port toward person’s left · spine between thumbs")}
             </Text>
           </>
         )}
         {(phase === "reading" || phase === "calibration") && (
           <View
-            style={[styles.card, { paddingVertical: 38, alignItems: "center" }]}
+            style={[styles.card, { paddingVertical: landscape ? 12 : 38, gap: landscape ? 6 : 12, alignItems: "center" }]}
           >
-            {phase === "reading" && <ForwardBendGuide region={region} />}
+            {phase === "reading" && !landscape && <ForwardBendGuide region={region} />}
             <Text
               style={{
                 color: colors.navy,
-                fontSize: 60,
+                fontSize: landscape ? 48 : 60,
                 fontWeight: "600",
                 fontVariant: ["tabular-nums"],
               }}
@@ -372,7 +439,7 @@ export function RotationFlow({
                 height: 9,
                 borderRadius: 5,
                 backgroundColor: colors.pale,
-                marginTop: 20,
+                marginTop: landscape ? 12 : 20,
                 overflow: "hidden",
               }}
             >
@@ -390,6 +457,7 @@ export function RotationFlow({
           </View>
         )}
       </ScrollView>
+      </View>
       {!!error && (
         <View style={{ paddingHorizontal: 22, paddingBottom: 8, gap: 10 }}>
           <Text accessibilityRole="alert" style={styles.error}>{t(error)}</Text>
@@ -417,9 +485,10 @@ export function RotationFlow({
           label={t("Begin calibration")}
           onPress={() => void start()}
           busy={busy}
+          disabled={checked.length !== setupSteps.length}
         />
       )}
-      {sensorStarted && phase === "reading" && (
+      {sensorStarted && phase === "reading" && !landscape && (
         <Text
           style={[styles.small, { textAlign: "center", paddingBottom: 12 }]}
         >

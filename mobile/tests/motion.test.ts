@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   fusedTilt,
+  isOppositeLandscape,
   RepositionGate,
   SteadyCapture,
   type TiltSample,
@@ -16,9 +17,9 @@ test("fused gravity removes linear acceleration and preserves left-higher sign",
       at: 1,
       acceleration: a,
       accelerationIncludingGravity: {
-        x: a.x,
-        y: a.y - 9.81 * Math.sin((angle * Math.PI) / 180),
-        z: a.z - 9.81 * Math.cos((angle * Math.PI) / 180),
+        x: a.x + 9.81 * Math.cos((angle * Math.PI) / 180),
+        y: a.y + 9.81 * Math.sin((angle * Math.PI) / 180),
+        z: a.z,
       },
       rotationSpeed: 0,
     });
@@ -112,4 +113,22 @@ test("two seconds still requires 25 samples and timestamps must advance", () => 
   const capture = new SteadyCapture();
   for (let i = 0; i < 15; i++) assert.equal(capture.update(sample(i * 150)).result, undefined);
   assert.equal(capture.update(sample(2100)).progress, 0);
+});
+
+
+test("upright landscape rejects flat screen-up, screen-down and opposite charging-port direction", () => {
+  for (const gravity of [{ x: 0, y: 0, z: -9.81 }, { x: 0, y: 0, z: 9.81 }, { x: -9.81, y: 0, z: 0 }, { x: 3, y: 0, z: -9 }]) {
+    assert.equal(fusedTilt({ at: 1, acceleration: { x: 0, y: 0, z: 0 }, accelerationIncludingGravity: gravity, rotationSpeed: 0 }), null);
+  }
+  assert.equal(isOppositeLandscape({ at: 1, acceleration: { x: 0, y: 0, z: 0 }, accelerationIncludingGravity: { x: -9.81, y: 0, z: 0 }, rotationSpeed: 0 }), true);
+  assert.equal(isOppositeLandscape({ at: 1, acceleration: { x: 0, y: 0, z: 0 }, accelerationIncludingGravity: { x: 0, y: 0, z: -9.81 }, rotationSpeed: 0 }), false);
+  assert.equal(isOppositeLandscape({ at: 1, acceleration: { x: 0, y: 0, z: 0 }, accelerationIncludingGravity: { x: 9.81, y: 0, z: 0 }, rotationSpeed: 0 }), false);
+});
+test("upright landscape calibrates level and rejects sideways lean", () => {
+  const capture = new SteadyCapture();
+  let result;
+  for (let i = 0; i <= 40; i++) result = capture.update(fusedTilt({ at: i * 50, acceleration: { x: 0, y: 0, z: 0 }, accelerationIncludingGravity: { x: 9.81, y: 0, z: 0 }, rotationSpeed: 0 }), true);
+  assert.equal(result?.result?.degrees, 0);
+  capture.reset();
+  assert.equal(capture.update(fusedTilt({ at: 1, acceleration: { x: 0, y: 0, z: 0 }, accelerationIncludingGravity: { x: 9.5, y: 0, z: 2 }, rotationSpeed: 0 }), true).progress, 0);
 });

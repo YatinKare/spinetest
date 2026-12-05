@@ -11,6 +11,7 @@ import {
   Text,
   View,
 } from "react-native";
+import * as ScreenOrientation from "expo-screen-orientation";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import {
@@ -105,6 +106,7 @@ function MobileApp() {
     }
   }
   useEffect(() => {
+    void ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {});
     void load();
   }, []);
   async function continueOnboarding() {
