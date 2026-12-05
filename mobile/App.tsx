@@ -21,6 +21,7 @@ import { hasUnlockedVideos } from "./src/domain/videos";
 import {
   acknowledge,
   clearLocalData,
+  deleteAssessment,
   hasAcknowledged,
   loadAssessments,
   saveAssessments,
@@ -29,10 +30,16 @@ import {
   BottomAction,
   Button,
 } from "./src/components/UI";
+import { ErrorBoundary } from "./src/components/ErrorBoundary";
+import { AssessmentActions } from "./src/components/AssessmentActions";
+import { selectionAfterDeletion } from "./src/domain/assessmentSelection";
 import { StandingFlow } from "./src/components/StandingFlow";
 import { RotationFlow } from "./src/components/RotationFlow";
 import { Findings, ReportScreen } from "./src/components/Results";
 import { VideosScreen } from "./src/components/VideosScreen";
+import { MethodologyLink } from "./src/components/MethodologySources";
+import { openExternalURL, privacyURL, supportURL, supportEmail } from "./src/services/externalLinks";
+import { version } from "./package.json";
 import { PostureReminderSettings } from "./src/components/PostureReminderSettings";
 import { TwoPersonGuide } from "./src/components/TwoPersonGuide";
 import {
@@ -57,6 +64,7 @@ function MobileApp() {
     );
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
+  const [skippedRecords, setSkippedRecords] = useState(0);
   const [reportRequest, setReportRequest] = useState(0);
   const selected =
     assessments.find((a) => a.id === selectedId) ?? assessments[0];
@@ -67,7 +75,7 @@ function MobileApp() {
       const [, consent, data] = await Promise.all([
         loadPreferredLanguage(),
         hasAcknowledged(),
-        loadAssessments(),
+        loadAssessments(setSkippedRecords),
       ]);
       setAccepted(consent);
       setAssessments(data);
@@ -116,6 +124,16 @@ function MobileApp() {
     const next = assessments.map((a) => (a.id === updated.id ? updated : a));
     await saveAssessments(next);
     setAssessments(next);
+  }
+  async function deleteSelectedAssessment(id: string) {
+    const next = await deleteAssessment(id);
+    setSelectedId(selectionAfterDeletion(assessments, next, selected?.id ?? id));
+    setAssessments(next);
+    setReportRequest(0);
+    if (next.length === 0) {
+      setFlow(null);
+      setTab("Analysis");
+    }
   }
   function openReport() {
     setReportRequest((value) => value + 1);
@@ -260,17 +278,23 @@ function MobileApp() {
     );
   if (flow === "findings" && selected)
     return (
-      <Findings
-        assessment={selected}
-        assessments={assessments}
-        onSelectAssessment={setSelectedId}
-        onClose={() => {
-          setFlow(null);
-          setTab("Home");
-        }}
-        onRotation={() => setFlow("rotation")}
-        onReport={openReport}
-      />
+      <View style={styles.screen}>
+        <AssessmentActions key={selected.id} assessment={selected} onDelete={deleteSelectedAssessment} />
+        <Findings
+          assessment={selected}
+          assessments={assessments}
+          onSelectAssessment={setSelectedId}
+          onClose={() => {
+            setFlow(null);
+            setTab("Home");
+          }}
+          onRotation={() => setFlow("rotation")}
+          onReport={openReport}
+          onReportTab={openReportTab}
+          onVideos={showVideos ? openVideos : undefined}
+          onSettings={openSettings}
+        />
+      </View>
     );
   return (
     <NativeTabNavigation tab={tab} onChange={setTab} showVideos={showVideos}>
@@ -278,6 +302,11 @@ function MobileApp() {
       <View style={{ paddingHorizontal: 22, paddingTop: 12, paddingBottom: 8 }}>
         <Text style={{ color: colors.navy, fontWeight: "700", fontSize: 22, letterSpacing: -0.6 }}>{t("SpineTest")}</Text>
       </View>
+      {skippedRecords > 0 && (
+        <View accessibilityLiveRegion="polite" style={{ marginHorizontal: 22, marginVertical: 8, padding: 12, borderRadius: 14, backgroundColor: colors.pale }}>
+          <Text style={styles.small}>{t("Skipped {{count}} unreadable saved record(s).", { count: skippedRecords })}</Text>
+        </View>
+      )}
       {tab === "Home" && (
         <ScrollView contentContainerStyle={styles.content}>
           <View
@@ -352,6 +381,7 @@ function MobileApp() {
                 ))}
               </ScrollView>
             )}
+            <AssessmentActions key={selected.id} assessment={selected} onDelete={deleteSelectedAssessment} />
             <Findings
               assessment={selected}
               assessments={assessments}
@@ -411,6 +441,13 @@ function MobileApp() {
             />
           </View>
           <View style={styles.card}>
+            <Text style={styles.h2}>{t("About SpineTest")}</Text>
+            <MethodologyLink />
+            <SettingsLink label={t("Privacy Policy")} url={privacyURL} />
+            <SettingsLink label={t("Support")} url={supportURL} />
+            <SettingsLink label={supportEmail} url={`mailto:${supportEmail}`} />
+          </View>
+          <View style={styles.card}>
             <Text style={styles.h2}>{t("Before you start")}</Text>
             <Text style={styles.body}>
               {t("Use a second person as the operator. Instructions appear before every assessment.")}
@@ -419,10 +456,20 @@ function MobileApp() {
               {t("These observations do not diagnose scoliosis. Discuss symptoms or concerns with a qualified clinician.")}
             </Text>
           </View>
+          <Text style={[styles.small, { textAlign: "center" }]}>{t("Version")} · SpineTest v{version}</Text>
         </ScrollView>
       )}
     </View>
     </NativeTabNavigation>
+  );
+}
+
+function SettingsLink({ label, url }: { label: string; url: string }) {
+  return (
+    <Pressable accessibilityRole="link" onPress={() => void openExternalURL(url)}
+      style={({ pressed }) => ({ minHeight: 44, justifyContent: "center", opacity: pressed ? 0.65 : 1 })}>
+      <Text style={[styles.body, { color: colors.blue, fontWeight: "600" }]}>{label} ↗</Text>
+    </Pressable>
   );
 }
 
@@ -487,7 +534,9 @@ export default function App() {
       <SafeAreaProvider>
         <SafeAreaView style={styles.screen} edges={["top"]}>
           <StatusBar barStyle="dark-content" />
-          <MobileApp />
+          <ErrorBoundary>
+            <MobileApp />
+          </ErrorBoundary>
         </SafeAreaView>
       </SafeAreaProvider>
     </GestureHandlerRootView>

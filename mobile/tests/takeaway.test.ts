@@ -21,3 +21,10 @@ test("takeaway bands exclude invalid readings instead of inventing a reassuring 
   assert.throws(() => takeawayBandFromRotation({}), RangeError);
   assert.throws(() => takeawayBandFromRotation({ lumbar: { degrees: Number.NaN } }), RangeError);
 });
+
+test("takeaway bands keep report, video and settings destinations available", async () => {
+  const { takeawayCopy } = await import("../src/domain/resultsTakeaway");
+  assert.deepEqual(takeawayCopy.green.map((item) => item.action), [undefined, undefined, "videos"]);
+  assert.deepEqual(takeawayCopy.yellow.map((item) => item.action), [undefined, "report", "videos"]);
+  assert.deepEqual(takeawayCopy.red.map((item) => item.action), [undefined, "report", "settings"]);
+});

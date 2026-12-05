@@ -21,11 +21,15 @@ export function PostureReminderSettings() {
   const [permissionDenied, setPermissionDenied] = useState(false);
 
   useEffect(() => {
+    let active = true;
+    setLoaded(false);
     void loadReminderPreference().then((value) => {
+      if (!active) return;
       setPreference(value);
       setLoaded(true);
-    }).catch(() => setLoaded(true));
-  }, []);
+    }).catch(() => { if (active) setLoaded(true); });
+    return () => { active = false; };
+  }, [i18n.language]);
 
   async function update(enabled: boolean, intervalMinutes = preference.intervalMinutes) {
     if (!loaded || busy) return;
@@ -33,7 +37,6 @@ export function PostureReminderSettings() {
     setPermissionDenied(false);
     try {
       const result = await saveReminderPreference(
-        preference,
         enabled,
         intervalMinutes,
         i18n.language,

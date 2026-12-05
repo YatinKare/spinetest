@@ -1,8 +1,30 @@
-import React from "react";
+import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Image, Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { videoGroups } from "../domain/videos";
 import { colors, styles } from "../theme";
+
+function VideoPreview({ id, color, accent }: { id: string; color: string; accent: string }) {
+  const { t } = useTranslation();
+  const [failed, setFailed] = useState(false);
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: "100%", aspectRatio: 16 / 9, backgroundColor: color, alignItems: "center", justifyContent: "center" }}>
+      <View style={{ alignItems: "center", gap: 6, padding: 20 }}>
+        <Text style={{ color: accent, fontWeight: "700", fontSize: 15 }}>{t("YouTube preview")}</Text>
+        {failed && <Text style={styles.small}>{t("Preview unavailable · tap to open")}</Text>}
+      </View>
+      {!failed && <Image
+        source={{ uri: `https://img.youtube.com/vi/${id}/hqdefault.jpg` }}
+        resizeMode="cover"
+        onError={() => setFailed(true)}
+        style={{ position: "absolute", width: "100%", height: "100%" }}
+      />}
+      <View style={{ position: "absolute", right: 14, bottom: 14, width: 42, height: 42, borderRadius: 21, backgroundColor: "rgba(22,33,59,0.82)", alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.35)" }}>
+        <Text style={{ color: colors.white, fontSize: 17, marginLeft: 3 }}>▶</Text>
+      </View>
+    </View>
+  );
+}
 
 export function VideosScreen() {
   const { t } = useTranslation();
@@ -28,7 +50,7 @@ export function VideosScreen() {
             <View style={[styles.row, { paddingTop: 6 }]}>
               <Text style={styles.h2}>{t(group.titleKey)}</Text>
               <Text style={[styles.small, { fontWeight: "600", color: group.accent }]}>
-                {t("{{count}} clips", { count: group.videos.length })}
+                {t(group.videos.length === 1 ? "{{count}} clip" : "{{count}} clips", { count: group.videos.length })}
               </Text>
             </View>
             {group.videos.map((video) => {
@@ -42,48 +64,21 @@ export function VideosScreen() {
                   accessibilityRole="link"
                   accessibilityLabel={t("Play {{title}} on YouTube", { title })}
                   onPress={() => openVideo(video.url)}
-                  style={({ pressed }) => [
-                    styles.card,
-                    {
-                      backgroundColor: group.color,
-                      borderWidth: 0,
-                      padding: 18,
-                      gap: 10,
-                      opacity: pressed ? 0.78 : 1,
-                    },
-                  ]}
+                  style={({ pressed }) => [styles.card, { padding: 0, gap: 0, overflow: "hidden", opacity: pressed ? 0.78 : 1 }]}
                 >
-                  <View style={styles.row}>
-                    <Text
-                      style={{
-                        fontSize: 12,
-                        fontWeight: "700",
-                        letterSpacing: 0.6,
-                        color: group.accent,
-                      }}
-                    >
-                      {number} · {video.isShort ? "YOUTUBE SHORTS" : "YOUTUBE"}
-                    </Text>
-                    <View
-                      style={{
-                        width: 34,
-                        height: 34,
-                        borderRadius: 17,
-                        backgroundColor: colors.white,
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
-                    >
-                      <Text
-                        accessibilityElementsHidden
-                        importantForAccessibility="no"
-                        style={{ color: group.accent, fontSize: 15, marginLeft: 2 }}
-                      >
-                        ▶
+                  <VideoPreview id={video.id} color={group.color} accent={group.accent} />
+                  <View style={{ padding: 18, gap: 10 }}>
+                    <View style={styles.row}>
+                      <View style={{ borderRadius: 12, backgroundColor: group.color, paddingHorizontal: 10, paddingVertical: 5 }}>
+                        <Text style={{ fontSize: 12, fontWeight: "700", color: group.accent }}>{t(group.titleKey)}</Text>
+                      </View>
+                      <Text style={[styles.small, { fontSize: 10, fontWeight: "700", letterSpacing: 0.6 }]}>
+                        {number} · {video.isShort ? "YOUTUBE SHORTS" : "YOUTUBE"}
                       </Text>
                     </View>
+                    <Text style={[styles.h2, { fontSize: 18 }]}>{title}</Text>
+                    <Text style={[styles.small, { color: colors.muted }]}>{t("Opens on YouTube")} ↗</Text>
                   </View>
-                  <Text style={[styles.h2, { fontSize: 18 }]}>{title}</Text>
                 </Pressable>
               );
             })}

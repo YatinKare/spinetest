@@ -28,6 +28,7 @@ export type ReminderAdapter = {
   requestPermission: () => Promise<"granted" | "denied">;
   schedule: (body: string, intervalMinutes: ReminderInterval) => Promise<string>;
   cancel: (notificationId: string) => Promise<void>;
+  cancelAll?: () => Promise<void>;
 };
 
 export async function updateReminderPreference(
@@ -63,7 +64,14 @@ export async function updateReminderPreference(
     reminderBody(language),
     intervalMinutes,
   );
-  if (previous.notificationId) await adapter.cancel(previous.notificationId);
+  if (previous.notificationId) {
+    try {
+      await adapter.cancel(previous.notificationId);
+    } catch (error) {
+      await adapter.cancel(notificationId);
+      throw error;
+    }
+  }
   return {
     preference: { enabled: true, intervalMinutes, notificationId },
     permissionDenied: false,
