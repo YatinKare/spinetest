@@ -21,6 +21,7 @@ import { hasUnlockedVideos } from "./src/domain/videos";
 import {
   acknowledge,
   clearLocalData,
+  deleteAssessment,
   hasAcknowledged,
   loadAssessments,
   saveAssessments,
@@ -29,6 +30,9 @@ import {
   BottomAction,
   Button,
 } from "./src/components/UI";
+import { ErrorBoundary } from "./src/components/ErrorBoundary";
+import { AssessmentActions } from "./src/components/AssessmentActions";
+import { selectionAfterDeletion } from "./src/domain/assessmentSelection";
 import { StandingFlow } from "./src/components/StandingFlow";
 import { RotationFlow } from "./src/components/RotationFlow";
 import { Findings, ReportScreen } from "./src/components/Results";
@@ -57,6 +61,7 @@ function MobileApp() {
     );
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
+  const [skippedRecords, setSkippedRecords] = useState(0);
   const [reportRequest, setReportRequest] = useState(0);
   const selected =
     assessments.find((a) => a.id === selectedId) ?? assessments[0];
@@ -67,7 +72,7 @@ function MobileApp() {
       const [, consent, data] = await Promise.all([
         loadPreferredLanguage(),
         hasAcknowledged(),
-        loadAssessments(),
+        loadAssessments(setSkippedRecords),
       ]);
       setAccepted(consent);
       setAssessments(data);
@@ -116,6 +121,16 @@ function MobileApp() {
     const next = assessments.map((a) => (a.id === updated.id ? updated : a));
     await saveAssessments(next);
     setAssessments(next);
+  }
+  async function deleteSelectedAssessment(id: string) {
+    const next = await deleteAssessment(id);
+    setSelectedId(selectionAfterDeletion(assessments, next, selected?.id ?? id));
+    setAssessments(next);
+    setReportRequest(0);
+    if (next.length === 0) {
+      setFlow(null);
+      setTab("Analysis");
+    }
   }
   function openReport() {
     setReportRequest((value) => value + 1);
@@ -260,17 +275,20 @@ function MobileApp() {
     );
   if (flow === "findings" && selected)
     return (
-      <Findings
-        assessment={selected}
-        assessments={assessments}
-        onSelectAssessment={setSelectedId}
-        onClose={() => {
-          setFlow(null);
-          setTab("Home");
-        }}
-        onRotation={() => setFlow("rotation")}
-        onReport={openReport}
-      />
+      <View style={styles.screen}>
+        <AssessmentActions key={selected.id} assessment={selected} onDelete={deleteSelectedAssessment} />
+        <Findings
+          assessment={selected}
+          assessments={assessments}
+          onSelectAssessment={setSelectedId}
+          onClose={() => {
+            setFlow(null);
+            setTab("Home");
+          }}
+          onRotation={() => setFlow("rotation")}
+          onReport={openReport}
+        />
+      </View>
     );
   return (
     <NativeTabNavigation tab={tab} onChange={setTab} showVideos={showVideos}>
@@ -278,6 +296,11 @@ function MobileApp() {
       <View style={{ paddingHorizontal: 22, paddingTop: 12, paddingBottom: 8 }}>
         <Text style={{ color: colors.navy, fontWeight: "700", fontSize: 22, letterSpacing: -0.6 }}>{t("SpineTest")}</Text>
       </View>
+      {skippedRecords > 0 && (
+        <View accessibilityLiveRegion="polite" style={{ marginHorizontal: 22, marginVertical: 8, padding: 12, borderRadius: 14, backgroundColor: colors.pale }}>
+          <Text style={styles.small}>{t("Skipped {{count}} unreadable saved record(s).", { count: skippedRecords })}</Text>
+        </View>
+      )}
       {tab === "Home" && (
         <ScrollView contentContainerStyle={styles.content}>
           <View
@@ -352,6 +375,7 @@ function MobileApp() {
                 ))}
               </ScrollView>
             )}
+            <AssessmentActions key={selected.id} assessment={selected} onDelete={deleteSelectedAssessment} />
             <Findings
               assessment={selected}
               assessments={assessments}
@@ -487,7 +511,9 @@ export default function App() {
       <SafeAreaProvider>
         <SafeAreaView style={styles.screen} edges={["top"]}>
           <StatusBar barStyle="dark-content" />
-          <MobileApp />
+          <ErrorBoundary>
+            <MobileApp />
+          </ErrorBoundary>
         </SafeAreaView>
       </SafeAreaProvider>
     </GestureHandlerRootView>

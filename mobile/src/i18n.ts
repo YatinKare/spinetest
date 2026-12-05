@@ -4,6 +4,20 @@ import { initReactI18next } from "react-i18next";
 // English source strings are keys so untranslated additions remain readable.
 // Domain identifiers and saved assessment data never use these labels as keys.
 const en: Record<string, string> = {
+  "{{count}} clip": "{{count}} clip",
+  "Delete this assessment": "Delete this assessment",
+  "Delete this assessment?": "Delete this assessment?",
+  "This deletes the photo and observations from {{date}} on this device. Shared PDFs are unaffected.": "This deletes the photo and observations from {{date}} on this device. Shared PDFs are unaffected.",
+  "Deleting assessment…": "Deleting assessment…",
+  "Skipped {{count}} unreadable saved record(s).": "Skipped {{count}} unreadable saved record(s).",
+  "Something went wrong": "Something went wrong",
+  "Your saved assessments are still on this device. Reload to try again.": "Your saved assessments are still on this device. Reload to try again.",
+  "Reload app": "Reload app",
+  "YouTube preview": "YouTube preview",
+  "Preview unavailable · tap to open": "Preview unavailable · tap to open",
+  "Opens on YouTube": "Opens on YouTube",
+  "{{region}}: {{degrees}} degrees absolute rotation": "{{region}}: {{degrees}} degrees absolute rotation",
+  "{{readings}}. Scale shows the largest absolute trunk-rotation reading from 0 to 10 degrees. Marker position: {{position}}%.": "{{readings}}. Scale shows the largest absolute trunk-rotation reading from 0 to 10 degrees. Marker position: {{position}}%.",
   "Turn your phone sideways": "Turn your phone sideways",
   "Turn your phone upright": "Turn your phone upright",
   "Charging port toward the person’s left": "Charging port toward the person’s left",
@@ -178,6 +192,20 @@ const en: Record<string, string> = {
 };
 
 const ko: Record<string, string> = {
+  "{{count}} clip": "{{count}}개",
+  "Delete this assessment": "이 검사 기록 삭제",
+  "Delete this assessment?": "이 검사 기록을 삭제할까요?",
+  "This deletes the photo and observations from {{date}} on this device. Shared PDFs are unaffected.": "이 기기에 저장된 {{date}}의 사진과 관찰 내용을 삭제합니다. 이미 공유한 PDF는 영향을 받지 않습니다.",
+  "Deleting assessment…": "검사 기록 삭제 중…",
+  "Skipped {{count}} unreadable saved record(s).": "읽을 수 없는 저장 기록 {{count}}개를 건너뛰었습니다.",
+  "Something went wrong": "문제가 발생했습니다",
+  "Your saved assessments are still on this device. Reload to try again.": "저장된 검사 기록은 이 기기에 그대로 있습니다. 앱을 다시 불러와 주세요.",
+  "Reload app": "앱 다시 불러오기",
+  "YouTube preview": "YouTube 미리보기",
+  "Preview unavailable · tap to open": "미리보기 불가 · 눌러서 열기",
+  "Opens on YouTube": "YouTube에서 열기",
+  "{{region}}: {{degrees}} degrees absolute rotation": "{{region}}: 몸통 회전 절댓값 {{degrees}}도",
+  "{{readings}}. Scale shows the largest absolute trunk-rotation reading from 0 to 10 degrees. Marker position: {{position}}%.": "{{readings}}. 눈금은 몸통 회전 절댓값 중 가장 큰 값을 0도부터 10도까지 표시합니다. 표시점 위치: {{position}}%.",
   "Turn your phone sideways": "휴대전화를 가로로 돌려 주세요",
   "Turn your phone upright": "휴대전화를 세로로 돌려 주세요",
   "Charging port toward the person’s left": "충전 단자는 대상자의 왼쪽으로",
