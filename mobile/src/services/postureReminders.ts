@@ -1,12 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Notifications from "expo-notifications";
-import {
-  defaultReminderPreference,
-  isValidReminderInterval,
-  updateReminderPreference,
-  type ReminderAdapter,
-  type ReminderPreference,
-} from "../domain/postureReminders";
+import type { ReminderAdapter } from "../domain/postureReminders";
+import { createReminderLifecycle } from "./reminderLifecycle";
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -16,8 +11,6 @@ Notifications.setNotificationHandler({
     shouldSetBadge: false,
   }),
 });
-
-const preferenceKey = "spinetest.posture-reminder.v1";
 
 const adapter: ReminderAdapter = {
   async getPermission() {
@@ -38,44 +31,15 @@ const adapter: ReminderAdapter = {
       },
     });
   },
+  // Posture reminders are the app’s only scheduled notifications. A full wipe
+  // also removes older orphan schedules whose ID is no longer in storage.
+  cancelAll: () => Notifications.cancelAllScheduledNotificationsAsync(),
   cancel: (notificationId) =>
     Notifications.cancelScheduledNotificationAsync(notificationId),
 };
 
-export async function loadReminderPreference(): Promise<ReminderPreference> {
-  const stored = await AsyncStorage.getItem(preferenceKey);
-  if (!stored) return defaultReminderPreference;
-  try {
-    const parsed: unknown = JSON.parse(stored);
-    if (
-      typeof parsed === "object" && parsed !== null &&
-      "enabled" in parsed && typeof parsed.enabled === "boolean" &&
-      "intervalMinutes" in parsed && typeof parsed.intervalMinutes === "number" &&
-      isValidReminderInterval(parsed.intervalMinutes) &&
-      "notificationId" in parsed &&
-      (parsed.notificationId === null || typeof parsed.notificationId === "string")
-    ) {
-      return parsed as ReminderPreference;
-    }
-  } catch {
-    // Ignore a corrupt preference and use the safe, disabled default.
-  }
-  return defaultReminderPreference;
-}
-
-export async function saveReminderPreference(
-  previous: ReminderPreference,
-  enabled: boolean,
-  intervalMinutes: number,
-  language: string,
-) {
-  const result = await updateReminderPreference(
-    previous,
-    enabled,
-    intervalMinutes,
-    language,
-    adapter,
-  );
-  await AsyncStorage.setItem(preferenceKey, JSON.stringify(result.preference));
-  return result;
-}
+const lifecycle = createReminderLifecycle(AsyncStorage, adapter);
+export const loadReminderPreference = lifecycle.load;
+export const saveReminderPreference = lifecycle.save;
+export const resyncReminderLanguage = lifecycle.resyncLanguage;
+export const clearPostureReminder = lifecycle.clear;

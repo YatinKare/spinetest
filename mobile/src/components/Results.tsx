@@ -21,7 +21,8 @@ import { SpineView } from "./SpineView";
 import { HistoryChart } from "./HistoryChart";
 import { SeverityGradient } from "./SeverityGradient";
 import { BottomAction, Button, Empty, Header } from "./UI";
-import { takeawayBandFromRotation } from "../domain/resultsTakeaway";
+import { MethodologyLink } from "./MethodologySources";
+import { takeawayBandFromRotation, takeawayCopy } from "../domain/resultsTakeaway";
 
 function confirmPhotoOnlyReport(
   assessment: Assessment,
@@ -76,25 +77,10 @@ export function Findings({
   const takeawayBand = hasRotation
     ? takeawayBandFromRotation(assessment.rotation)
     : null;
-  const takeawayBullets = takeawayBand === "green"
-    ? [
-        { key: "Based on your results, your back looks fairly even." },
-        { key: "No doctor visit looks needed right now." },
-        { key: "For stability training, try a few exercises from the Videos tab.", action: onVideos },
-      ]
-    : takeawayBand === "yellow"
-      ? [
-          { key: "Based on your results, there is a slight difference between the two sides of your back." },
-          { key: "If you have back pain, consider seeing a doctor. You can share your results from the Report tab.", action: onReportTab },
-          { key: "For stability training, try a few exercises from the Videos tab.", action: onVideos },
-        ]
-      : takeawayBand === "red"
-        ? [
-            { key: "Based on your results, we recommend having a professional look at your back." },
-            { key: "Share these results with a doctor or physical therapist who can guide you. You can share them from the Report tab.", action: onReportTab },
-            { key: "In the meantime, keep a good posture and turn on posture reminders in Settings.", action: onSettings },
-          ]
-        : [];
+  const actions = { videos: onVideos, report: onReportTab, settings: onSettings };
+  const takeawayBullets = takeawayBand
+    ? takeawayCopy[takeawayBand].map(({ key, action }) => ({ key, action: action ? actions[action] : undefined }))
+    : [];
   const createReport = () =>
     confirmPhotoOnlyReport(assessment, t, onReport, onRotation);
   return (
@@ -160,9 +146,10 @@ export function Findings({
                     <Pressable
                       accessibilityRole="link"
                       onPress={action}
-                      style={{ flex: 1 }}
+                      style={({ pressed }) => ({ flex: 1, flexDirection: "row", gap: 8, opacity: pressed ? 0.65 : 1 })}
                     >
-                      <Text style={styles.body}>{t(key)}</Text>
+                      <Text style={[styles.body, { flex: 1, color: colors.blue, textDecorationLine: "underline" }]}>{t(key)}</Text>
+                      <Text accessibilityElementsHidden importantForAccessibility="no" style={[styles.body, { color: colors.blue }]}>›</Text>
                     </Pressable>
                   ) : (
                     <Text style={[styles.body, { flex: 1 }]}>{t(key)}</Text>
@@ -170,6 +157,7 @@ export function Findings({
                 </View>
               ))}
             </View>
+            <MethodologyLink />
           </View>
         )}
       </ScrollView>

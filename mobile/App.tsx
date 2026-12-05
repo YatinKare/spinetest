@@ -33,6 +33,9 @@ import { StandingFlow } from "./src/components/StandingFlow";
 import { RotationFlow } from "./src/components/RotationFlow";
 import { Findings, ReportScreen } from "./src/components/Results";
 import { VideosScreen } from "./src/components/VideosScreen";
+import { MethodologyLink } from "./src/components/MethodologySources";
+import { openExternalURL, privacyURL, supportURL, supportEmail } from "./src/services/externalLinks";
+import { version } from "./package.json";
 import { PostureReminderSettings } from "./src/components/PostureReminderSettings";
 import { TwoPersonGuide } from "./src/components/TwoPersonGuide";
 import {
@@ -270,6 +273,9 @@ function MobileApp() {
         }}
         onRotation={() => setFlow("rotation")}
         onReport={openReport}
+        onReportTab={openReportTab}
+        onVideos={showVideos ? openVideos : undefined}
+        onSettings={openSettings}
       />
     );
   return (
@@ -411,6 +417,13 @@ function MobileApp() {
             />
           </View>
           <View style={styles.card}>
+            <Text style={styles.h2}>{t("About SpineTest")}</Text>
+            <MethodologyLink />
+            <SettingsLink label={t("Privacy Policy")} url={privacyURL} />
+            <SettingsLink label={t("Support")} url={supportURL} />
+            <SettingsLink label={supportEmail} url={`mailto:${supportEmail}`} />
+          </View>
+          <View style={styles.card}>
             <Text style={styles.h2}>{t("Before you start")}</Text>
             <Text style={styles.body}>
               {t("Use a second person as the operator. Instructions appear before every assessment.")}
@@ -419,10 +432,20 @@ function MobileApp() {
               {t("These observations do not diagnose scoliosis. Discuss symptoms or concerns with a qualified clinician.")}
             </Text>
           </View>
+          <Text style={[styles.small, { textAlign: "center" }]}>{t("Version")} · SpineTest v{version}</Text>
         </ScrollView>
       )}
     </View>
     </NativeTabNavigation>
+  );
+}
+
+function SettingsLink({ label, url }: { label: string; url: string }) {
+  return (
+    <Pressable accessibilityRole="link" onPress={() => void openExternalURL(url)}
+      style={({ pressed }) => ({ minHeight: 44, justifyContent: "center", opacity: pressed ? 0.65 : 1 })}>
+      <Text style={[styles.body, { color: colors.blue, fontWeight: "600" }]}>{label} ↗</Text>
+    </Pressable>
   );
 }
 
