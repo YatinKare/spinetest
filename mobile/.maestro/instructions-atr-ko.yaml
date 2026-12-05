@@ -5,14 +5,25 @@ tags:
   - instructions
   - seeded-fixture
 ---
+- evalScript: "${output.metroPort = (typeof METRO_PORT !== 'undefined' && METRO_PORT) ? METRO_PORT : '8081'}"
 - launchApp:
     clearState: false
-- runFlow:
-    when:
-      visible: "설정"
-    commands:
-      - tapOn: "설정"
-      - tapOn: "한국어"
+- openLink: "exp+spinetest://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A${output.metroPort}"
+- tapOn:
+    text: "http://(localhost|127\\.0\\.0\\.1):${output.metroPort}"
+    optional: true
+- tapOn:
+    text: "Got it!"
+    optional: true
+- tapOn:
+    text: "Continue"
+    optional: true
+- tapOn:
+    text: "Close"
+    optional: true
+- extendedWaitUntil:
+    visible: "Settings|설정"
+    timeout: 120000
 - runFlow:
     when:
       visible: "Settings"
@@ -21,41 +32,59 @@ tags:
       - tapOn: "한국어"
 - tapOn: "분석"
 - assertVisible: ".*몸통 회전 측정 계속.*"
-- startRecording: forward-bend-atr-instructions-ko
 - tapOn: "몸통 회전 측정 계속"
-- assertVisible: "몸통 회전"
-- assertVisible: ".*충전 단자 쪽.*"
-- assertVisible: ".*반대쪽.*"
-- assertVisible: ".*두 사람이 필요합니다.*"
+- assertVisible: "척추의 2곳을 확인합니다"
+- assertVisible: "등 중간"
+- assertVisible: "허리 아래"
+- waitForAnimationToEnd
+- takeScreenshot: forward-bend-slide1-overview-ko
+- tapOn:
+    id: rotation-overview-continue
+- assertVisible: "두 명이 필요합니다"
 - tapOn:
     id: rotation-setup-1
 - tapOn:
     id: rotation-setup-2
-- scrollUntilVisible:
-    element:
-      id: rotation-setup-3
-    direction: DOWN
 - tapOn:
     id: rotation-setup-3
-- scrollUntilVisible:
-    element:
-      id: rotation-setup-4
-    direction: DOWN
+- takeScreenshot: forward-bend-slide2-checklist-ko
 - tapOn:
-    id: rotation-setup-4
-- scrollUntilVisible:
-    element:
-      id: rotation-setup-5
-    direction: DOWN
+    id: rotation-checklist-continue
+- assertVisible: "대상자가 숙이는 자세"
+- waitForAnimationToEnd
+- takeScreenshot: forward-bend-slide3a-bend-ko
 - tapOn:
-    id: rotation-setup-5
-- scrollUntilVisible:
-    element:
-      id: rotation-setup-6
-    direction: DOWN
+    id: preview-next-btn
+- assertVisible: "가장 높이 올라온 곳 찾기"
+- waitForAnimationToEnd
+- takeScreenshot: forward-bend-slide3b-highest-ko
 - tapOn:
-    id: rotation-setup-6
-- takeScreenshot: forward-bend-landscape-checklist-ko
-- stopRecording
-# Stop before calibration starts; no simulated sensor readings are produced.
-- tapOn: ".*완료"
+    id: preview-next-btn
+- assertVisible: "그 지점에 휴대전화 놓기"
+- waitForAnimationToEnd
+- takeScreenshot: forward-bend-slide3c-phone-ko
+- tapOn:
+    id: preview-next-btn
+- assertVisible: "척추가 지나갈 공간 남기기"
+- waitForAnimationToEnd
+- takeScreenshot: forward-bend-slide3d-hands-ko
+- tapOn:
+    id: preview-next-btn
+- assertVisible: "휴대전화를 가로로 돌려 주세요"
+- assertVisible: "충전 단자는 대상자의 왼쪽으로"
+- waitForAnimationToEnd
+- takeScreenshot: forward-bend-slide4-flip-ko
+- tapOn:
+    id: rotation-back-btn
+- tapOn:
+    id: rotation-back-btn
+- tapOn:
+    id: rotation-back-btn
+- tapOn:
+    id: rotation-back-btn
+- tapOn:
+    id: rotation-back-btn
+- tapOn:
+    id: rotation-back-btn
+- tapOn:
+    id: rotation-back-btn

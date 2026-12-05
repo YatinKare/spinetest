@@ -49,7 +49,7 @@ def accessor_bytes(document, binary, accessor_index):
                     for i in range(accessor["count"]))
 
 
-def validate_generated(source_path, output_paths):
+def validate_generated(source_path, character_paths, phone_path, overview_path):
     source, source_binary = read_glb(source_path)
     source_skin = source["skins"][0]
     source_ibm = accessor_bytes(source, source_binary, source_skin["inverseBindMatrices"])
@@ -61,7 +61,7 @@ def validate_generated(source_path, output_paths):
                 if semantic in attributes:
                     source_skin_attributes.append((semantic, accessor_bytes(source, source_binary, attributes[semantic])))
 
-    for output_path in output_paths:
+    for output_path in character_paths:
         document, binary = read_glb(output_path)
         assert len(document["skins"]) == 1, f"expected one preserved skin: {output_path}"
         skin = document["skins"][0]
@@ -99,29 +99,64 @@ def validate_generated(source_path, output_paths):
             )
             assert all(abs(a - b) < 1e-5 for a, b in zip(final_value, static_value)), \
                 f"static default pose differs from animation end pose: {output_path}"
+
+        names = {node.get("name"): i for i, node in enumerate(document["nodes"])}
+        assert {"thoracic", "lumbar"} <= names.keys(), f"dorsal region overlays missing: {output_path}"
+        for region in ("thoracic", "lumbar"):
+            assert document["nodes"][names[region]].get("skin") == 0, f"{region} overlay must be skinned"
+
         if output_path.name == "forward-bend-instruction.glb":
-            names = {node.get("name"): i for i, node in enumerate(document["nodes"])}
-            assert {"spine_01", "spine_03", "operator-phone", "thoracic", "lumbar"} <= names.keys()
+            assert animation["name"] == "Forward bend 0 to 75 degrees", "expected 0 to 75 degree bend clip"
+            assert {"spine_01", "spine_03", "operator-phone", "phone-visuals", "thoracic", "lumbar"} <= names.keys()
             assert names["operator-phone"] in document["nodes"][names["spine_03"]]["children"]
             assert set(document["extras"]["phonePlacements"]) == {"thoracic", "lumbar"}
             placements = document["extras"]["phonePlacements"]
             assert all(placement["hold"] == "upright-landscape-charger-left" for placement in placements.values())
             assert all(abs(placement["edgeClearanceMeters"] - 0.007) < 1e-6 for placement in placements.values()), \
                 "each long bottom edge must keep 7 mm clearance from the final skinned back"
-            assert {"charger-port", "charger-highlight-0", "opposite-highlight-0", "operator-thumb--1", "operator-thumb-1"} <= names.keys()
+            expected_nodes = {
+                "phone-case", "phone-screen", "phone-rear-camera",
+                "charger-port", "charger-port-ring",
+                "operator-hands", "operator-hand-left", "operator-hand-right",
+                "crest-guide", "crest-arc", "crest-peak",
+            }
+            assert expected_nodes <= names.keys(), f"missing forward-bend nodes: {expected_nodes - names.keys()}"
+            assert "operator-thumb--1" not in names and "operator-thumb-1" not in names, \
+                "boxy thumb cubes must be replaced by Quaternius 3D hands"
+
             def multiply(a, b):
-                x,y,z,w = a; X,Y,Z,W = b
-                return [w*X+x*W+y*Z-z*Y, w*Y-x*Z+y*W+z*X, w*Z+x*Y-y*X+z*W, w*W-x*X-y*Y-z*Z]
+                x, y, z, w = a
+                X, Y, Z, W = b
+                return [w * X + x * W + y * Z - z * Y, w * Y - x * Z + y * W + z * X,
+                        w * Z + x * Y - y * X + z * W, w * W - x * X - y * Y - z * Z]
+
             parents = {child: parent for parent, node in enumerate(document["nodes"]) for child in node.get("children", [])}
+
             def world_rotation(index):
-                local = document["nodes"][index].get("rotation", [0,0,0,1])
+                local = document["nodes"][index].get("rotation", [0, 0, 0, 1])
                 return multiply(world_rotation(parents[index]), local) if index in parents else local
+
             screen = world_rotation(names["operator-phone"])
-            assert all(abs(value) < 1e-6 for value in screen[:3]) and abs(abs(screen[3])-1) < 1e-6, "phone must be upright with screen facing operator"
+            assert all(abs(value) < 1e-6 for value in screen[:3]) and abs(abs(screen[3]) - 1) < 1e-6, \
+                "phone must be upright with screen facing operator"
             assert len(placements) == 2 and all(len(p["position"]) == 3 and len(p["rotation"]) == 4 for p in placements.values())
-            phone_parts = {node.get("name") for node in document["nodes"] if node.get("name", "").startswith("phone-")}
-            assert phone_parts == {"phone-case", "phone-screen"}, f"phone meshes missing: {output_path}"
         print(f"{output_path.name}: GLB structure, 2.6 s animation, {len(skin['joints'])} joints and unchanged skin weights/IBMs valid")
+
+    phone_doc, _ = read_glb(phone_path)
+    phone_names = {node.get("name") for node in phone_doc["nodes"] if node.get("name")}
+    expected_phone = {
+        "standalone-phone", "phone-case", "phone-screen", "phone-rear-camera",
+        "charger-port", "charger-port-ring", "studio-table", "flip-arrow",
+        "flip-arrow-arc", "flip-arrow-head",
+    }
+    assert expected_phone <= phone_names, f"missing standalone phone nodes: {expected_phone - phone_names}"
+    print(f"{phone_path.name}: standalone phone, tabletop, and 3D clockwise arrow valid")
+
+    ov_doc, _ = read_glb(overview_path)
+    ov_names = {node.get("name") for node in ov_doc["nodes"] if node.get("name")}
+    expected_ov = {"overview-left", "overview-right", "overview-thoracic", "overview-lumbar"}
+    assert expected_ov <= ov_names, f"missing overview pair nodes: {expected_ov - ov_names}"
+    print(f"{overview_path.name}: dual upright Thoracic/Lumbar pair valid")
 
 
 def main():
@@ -137,6 +172,8 @@ def main():
     rest = output_dir / ".instruction-model-rest.glb"
     standing = output_dir / "standing-instruction.glb"
     bend = output_dir / "forward-bend-instruction.glb"
+    phone = output_dir / "phone-instruction.glb"
+    overview = output_dir / "overview-pair-instruction.glb"
 
     try:
         subprocess.run([
@@ -145,10 +182,14 @@ def main():
         ], check=True)
         subprocess.run([
             sys.executable, str(SCRIPT_DIR / "build-instruction-candidates.py"),
-            "--source", str(rest), "--standing-output", str(standing),
+            "--source", str(rest),
+            "--hands-source", str(source),
+            "--standing-output", str(standing),
             "--bend-output", str(bend),
+            "--phone-output", str(phone),
+            "--overview-output", str(overview),
         ], check=True)
-        validate_generated(source, (standing, bend))
+        validate_generated(source, (standing, bend), phone, overview)
         document, _ = read_glb(bend)
         (output_dir / "forward-bend-placements.json").write_text(json.dumps(document["extras"]["phonePlacements"], indent=2) + "\n")
     finally:

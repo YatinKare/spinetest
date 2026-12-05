@@ -1,83 +1,96 @@
 import React from "react";
-import { Text, View } from "react-native";
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { useTranslation } from "react-i18next";
-import { type Region, regionLabels, regions } from "../domain/assessment";
-import { colors, styles } from "../theme";
-import { InstructionScene, phoneSideColors } from "./InstructionScene";
+import { type Region, regionLabels } from "../domain/assessment";
+import { colors } from "../theme";
+import { InstructionScene } from "./InstructionScene";
 
+/**
+ * Compact, informational 3D forward-bend region card used during active
+ * landscape measurement (Slides 6 & 7) and the Part 2 handoff interstitial.
+ * Zero fake button styling and zero status dots.
+ */
 export function ForwardBendGuide({
   region = "thoracic",
-  animated = true,
-  height = 260,
-  compact = false,
+  height = 84,
+  width = 108,
+  compact = true,
+  style,
 }: {
   region?: Region;
   animated?: boolean;
   height?: number;
+  width?: number;
   compact?: boolean;
+  style?: StyleProp<ViewStyle>;
 }) {
   const { t } = useTranslation();
-  return (
-    <View style={{ width: "100%", gap: compact ? 6 : 10 }}>
+  const isLumbar = region === "lumbar";
+  const label = t(
+    "Forward bend, feet hip-width apart and knees extended. Upright landscape phone at the {{region}} prominence, charging port toward the person’s left, spine between thumbs.",
+    { region: t(regionLabels[region]).toLowerCase() },
+  );
+
+  if (!compact) {
+    return (
       <InstructionScene
-        key={`bend-${region}`}
         pose="forwardBend"
-        play={animated}
+        play={false}
         height={height}
         region={region}
-        accessibilityLabel={t(
-          "Forward bend, feet hip-width apart and knees extended. Upright landscape phone at the {{region}} prominence, charging port toward the person’s left, spine between thumbs.",
-          { region: t(regionLabels[region]).toLowerCase() },
-        )}
+        accessibilityLabel={label}
+        style={[{ borderRadius: 18, borderWidth: 1, borderColor: "#E4E0D8" }, style]}
       />
-      {!compact && <Text style={styles.small}>{t(region === "thoracic"
-        ? "Thoracic T1–T12: place at the most prominent rib hump."
-        : "Lumbar L1–L5: place at the most prominent lumbar muscle prominence.")}</Text>}
-      <View style={{ flexDirection: "row", gap: 6 }}>
-        {regions.map((key) => {
-          const selected = key === region;
-          return (
-            <View
-              key={key}
-              style={{
-                flex: 1,
-                minHeight: 36,
-                justifyContent: "center",
-                alignItems: "center",
-                borderRadius: 10,
-                borderWidth: 1,
-                borderColor: selected ? colors.blue : "#D9E1EF",
-                backgroundColor: selected ? "#E8EEFF" : colors.white,
-                paddingHorizontal: 4,
-              }}
-            >
-              <Text
-                accessibilityState={{ selected }}
-                numberOfLines={1}
-                style={[
-                  styles.small,
-                  {
-                    color: selected ? colors.blue : colors.muted,
-                    fontWeight: selected ? "700" : "500",
-                    fontSize: 11,
-                  },
-                ]}
-              >
-                {t(regionLabels[key])}
-              </Text>
-            </View>
-          );
-        })}
+    );
+  }
+
+  return (
+    <View style={[guideStyles.card, style]}>
+      <View style={{ width, height }}>
+        <InstructionScene
+          pose="forwardBend"
+          play={false}
+          height={height}
+          region={region}
+          accessibilityLabel={label}
+          style={{ borderRadius: 12, borderWidth: 1, borderColor: "#E4E0D8" }}
+        />
       </View>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 12 }}>
-        {(["charger", "opposite"] as const).map((side) => <View key={side} style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
-          <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: phoneSideColors[side] }} />
-          <Text style={styles.small}>{t(side === "charger" ? "Charger-port side" : "Opposite side")}</Text>
-        </View>)}
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={guideStyles.title}>
+          {t(isLumbar ? "Lower Back" : "Middle Back")}
+        </Text>
+        <Text style={guideStyles.cue}>
+          {t(
+            isLumbar
+              ? "Highest lower-back spot · spine between thumbs"
+              : "Highest rib area · spine between thumbs · rest lightly",
+          )}
+        </Text>
       </View>
-      {!compact && <Text style={[styles.small, { textAlign: "center" }]}>
-        {t("Upright landscape · charging port toward person’s left · spine between thumbs")}
-      </Text>}
     </View>
   );
 }
+
+const guideStyles = StyleSheet.create({
+  card: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 11,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: 18,
+    padding: 9,
+  },
+  title: {
+    fontSize: 15,
+    fontWeight: "800",
+    color: colors.navy,
+  },
+  cue: {
+    fontSize: 11.5,
+    lineHeight: 16,
+    color: colors.muted,
+  },
+});
