@@ -40,14 +40,14 @@
         }
       ],
       "expo-dev-client",
-      "expo-notifications",
       "react-native-bottom-tabs",
       [
         "expo-screen-orientation",
         {
           "initialOrientation": "PORTRAIT_UP"
         }
-      ]
+      ],
+      "./plugins/withLocalNotificationEntitlements"
     ],
     "locales": {
       "en": "./locales/en.json",
