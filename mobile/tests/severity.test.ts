@@ -8,6 +8,7 @@ import {
   estimateBunnellCobb,
   estimateMa2017Cobb,
   flipToMaSign,
+  severityPositionFromRotation,
   severityInputFromRotation,
 } from "../src/domain/severity";
 
@@ -160,10 +161,26 @@ test("severityInputFromRotation prefers thoracic and falls back to mainThoracic"
   });
 });
 
-test("tick positions are strictly ordered within (0, 1)", () => {
-  assert.equal(SEVERITY_TICK_POSITIONS.length, 3);
+test("Results marker tracks the larger absolute ATR across the takeaway bands", () => {
+  assert.equal(severityPositionFromRotation({ thoracic: { degrees: 5 } }), 0.5);
+  assert.equal(severityPositionFromRotation({ thoracic: { degrees: -7 } }), 0.7);
+  assert.equal(
+    severityPositionFromRotation({ thoracic: { degrees: 4 }, lumbar: { degrees: -8 } }),
+    0.8,
+  );
+  assert.equal(
+    severityPositionFromRotation({ mainThoracic: { degrees: -6 }, lumbar: { degrees: 3 } }),
+    0.6,
+  );
+  assert.equal(severityPositionFromRotation({ thoracic: { degrees: -15 } }), 1);
+  assert.equal(severityPositionFromRotation({}), null);
+});
+
+test("tick positions mark the 5° and 7° takeaway thresholds in order", () => {
+  assert.equal(SEVERITY_TICK_POSITIONS.length, 2);
+  assert.deepEqual(SEVERITY_TICK_POSITIONS, [0.5, 0.7]);
   for (let i = 0; i < SEVERITY_TICK_POSITIONS.length; i++) {
-    const pos = SEVERITY_TICK_POSITIONS[i]!;
+    const pos: number = SEVERITY_TICK_POSITIONS[i]!;
     assert.ok(pos > 0 && pos < 1);
     if (i > 0) {
       assert.ok(pos > SEVERITY_TICK_POSITIONS[i - 1]!);
