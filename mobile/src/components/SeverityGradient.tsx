@@ -35,7 +35,7 @@ export function SeverityGradient({ rotation }: { rotation: RotationLike }) {
   const hasZone = spanWidth > 4;
 
   return (
-    <View testID="severity-gradient" style={{ paddingVertical: 2 }}>
+    <View testID="severity-gradient" style={{ width: "100%", paddingVertical: 2 }}>
       <Svg
         width="100%"
         height={VIEW_HEIGHT}

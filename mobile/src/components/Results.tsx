@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
-import { Alert, Modal, ScrollView, Text, View } from "react-native";
+import { Alert, Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { WebView } from "react-native-webview";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as Sharing from "expo-sharing";
@@ -21,6 +21,7 @@ import { SpineView } from "./SpineView";
 import { HistoryChart } from "./HistoryChart";
 import { SeverityGradient } from "./SeverityGradient";
 import { BottomAction, Button, Empty, Header } from "./UI";
+import { takeawayBandFromRotation } from "../domain/resultsTakeaway";
 
 function confirmPhotoOnlyReport(
   assessment: Assessment,
@@ -54,7 +55,9 @@ export function Findings({
   onSelectAssessment,
   onRotation,
   onReport,
+  onReportTab,
   onVideos,
+  onSettings,
   onClose,
 }: {
   assessment: Assessment;
@@ -62,12 +65,36 @@ export function Findings({
   onSelectAssessment?: (id: string) => void;
   onRotation: () => void;
   onReport: () => void;
+  onReportTab?: () => void;
   onVideos?: () => void;
+  onSettings?: () => void;
   onClose?: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const complete = isComplete(assessment);
   const hasRotation = regions.some((region) => !!assessment.rotation[region]);
+  const takeawayBand = hasRotation
+    ? takeawayBandFromRotation(assessment.rotation)
+    : null;
+  const takeawayBullets = takeawayBand === "green"
+    ? [
+        { key: "Based on your results, your back looks fairly even." },
+        { key: "No doctor visit looks needed right now." },
+        { key: "For stability training, try a few exercises from the Videos tab.", action: onVideos },
+      ]
+    : takeawayBand === "yellow"
+      ? [
+          { key: "Based on your results, there is a slight difference between the two sides of your back." },
+          { key: "If you have back pain, consider seeing a doctor. You can share your results from the Report tab.", action: onReportTab },
+          { key: "For stability training, try a few exercises from the Videos tab.", action: onVideos },
+        ]
+      : takeawayBand === "red"
+        ? [
+            { key: "Based on your results, we recommend having a professional look at your back." },
+            { key: "Share these results with a doctor or physical therapist who can guide you. You can share them from the Report tab.", action: onReportTab },
+            { key: "In the meantime, keep a good posture and turn on posture reminders in Settings.", action: onSettings },
+          ]
+        : [];
   const createReport = () =>
     confirmPhotoOnlyReport(assessment, t, onReport, onRotation);
   return (
@@ -88,7 +115,6 @@ export function Findings({
           <Text style={styles.h2}>{t("Trunk rotation")}</Text>
           <Text style={styles.small}>{t("Thoracic T1–T12: place at the most prominent rib hump.")}</Text>
           <Text style={styles.small}>{t("Lumbar L1–L5: place at the most prominent lumbar muscle prominence.")}</Text>
-          <SeverityGradient rotation={assessment.rotation} />
           {regions.map((region) => {
             const reading = assessment.rotation[region];
             return (
@@ -122,7 +148,30 @@ export function Findings({
           <Text style={styles.small}>{t("+ horizontal: right. + height gap: left mark higher.")}</Text>
         </View>
         {!complete && <Button secondary label={t("Create photo report")} onPress={createReport} />}
-        {complete && onVideos && <Button secondary label={t("Exercise videos")} onPress={onVideos} />}
+        {hasRotation && (
+          <View style={[styles.card, { paddingVertical: 24 }]} testID="severity-takeaway">
+            <Text style={[styles.h2, { alignSelf: "center" }]}>{t("Final takeaway")}</Text>
+            <SeverityGradient rotation={assessment.rotation} />
+            <View style={{ gap: 12, marginTop: 12 }}>
+              {takeawayBullets.map(({ key, action }) => (
+                <View key={key} style={{ flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
+                  <Text style={styles.body}>•</Text>
+                  {action ? (
+                    <Pressable
+                      accessibilityRole="link"
+                      onPress={action}
+                      style={{ flex: 1 }}
+                    >
+                      <Text style={styles.body}>{t(key)}</Text>
+                    </Pressable>
+                  ) : (
+                    <Text style={[styles.body, { flex: 1 }]}>{t(key)}</Text>
+                  )}
+                </View>
+              ))}
+            </View>
+          </View>
+        )}
       </ScrollView>
       <BottomAction label={t(complete ? "Create report" : "Continue to trunk rotation")} onPress={complete ? onReport : onRotation} />
     </View>

@@ -21,6 +21,7 @@
     "expo-file-system": "~19.0.24",
     "expo-font": "~14.0.12",
     "expo-haptics": "~15.0.8",
+    "expo-notifications": "~0.32.17",
     "expo-print": "~15.0.8",
     "expo-screen-orientation": "~9.0.9",
     "expo-sensors": "~15.0.8",
@@ -47,6 +48,6 @@
   },
   "overrides": {
     "postcss": "^8.5.34",
-    "image-size": "^2.3.0"
+    "image-size": "^1.1.1"
   }
 }
