@@ -122,7 +122,7 @@ export function Findings({
           <Text style={styles.small}>{t("+ horizontal: right. + height gap: left mark higher.")}</Text>
         </View>
         {!complete && <Button secondary label={t("Create photo report")} onPress={createReport} />}
-        {onVideos && <Button secondary label={t("Exercise videos")} onPress={onVideos} />}
+        {complete && onVideos && <Button secondary label={t("Exercise videos")} onPress={onVideos} />}
       </ScrollView>
       <BottomAction label={t(complete ? "Create report" : "Continue to trunk rotation")} onPress={complete ? onReport : onRotation} />
     </View>

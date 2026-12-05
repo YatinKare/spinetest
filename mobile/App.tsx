@@ -3,8 +3,6 @@ import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Alert,
-  Linking,
-  Modal,
   Pressable,
   ScrollView,
   StatusBar,
@@ -19,6 +17,7 @@ import {
   type RotationReading,
   isComplete,
 } from "./src/domain/assessment";
+import { hasUnlockedVideos } from "./src/domain/videos";
 import {
   acknowledge,
   clearLocalData,
@@ -29,11 +28,11 @@ import {
 import {
   BottomAction,
   Button,
-  Header,
 } from "./src/components/UI";
 import { StandingFlow } from "./src/components/StandingFlow";
 import { RotationFlow } from "./src/components/RotationFlow";
 import { Findings, ReportScreen } from "./src/components/Results";
+import { VideosScreen } from "./src/components/VideosScreen";
 import { TwoPersonGuide } from "./src/components/TwoPersonGuide";
 import {
   NativeTabNavigation,
@@ -42,33 +41,6 @@ import {
 import { colors, styles } from "./src/theme";
 import { localeForLanguage } from "./src/i18n";
 import { loadPreferredLanguage, setPreferredLanguage } from "./src/services/language";
-
-const videos = [
-  {
-    id: "kgTL5G1ibIo",
-    color: "#E3EAFE",
-    accent: "#315EFB",
-    title: "Diaphragmatic breathing",
-  },
-  {
-    id: "qL2gFjggfPY",
-    color: "#FFE8CF",
-    accent: "#BF6A26",
-    title: "Seated side stretch",
-  },
-  {
-    id: "_hnWc4kwVZg",
-    color: "#F0E2FC",
-    accent: "#8750AF",
-    title: "Resistance-band row",
-  },
-  {
-    id: "PhTDzR0TpZs",
-    color: "#DCEEF9",
-    accent: "#2878A7",
-    title: "Glute bridge",
-  },
-];
 
 function MobileApp() {
   const { t, i18n } = useTranslation();
@@ -83,11 +55,11 @@ function MobileApp() {
       null,
     );
   const [error, setError] = useState(""),
-    [busy, setBusy] = useState(false),
-    [library, setLibrary] = useState(false);
+    [busy, setBusy] = useState(false);
   const [reportRequest, setReportRequest] = useState(0);
   const selected =
     assessments.find((a) => a.id === selectedId) ?? assessments[0];
+  const showVideos = hasUnlockedVideos(assessments);
   async function load() {
     setError("");
     try {
@@ -109,6 +81,11 @@ function MobileApp() {
     void ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {});
     void load();
   }, []);
+  useEffect(() => {
+    if (tab === "Videos" && !showVideos) {
+      setTab("Home");
+    }
+  }, [tab, showVideos]);
   async function continueOnboarding() {
     setBusy(true);
     try {
@@ -146,7 +123,7 @@ function MobileApp() {
   }
   function openVideos() {
     setFlow(null);
-    setLibrary(true);
+    setTab("Videos");
   }
   function deleteData() {
     Alert.alert(
@@ -288,7 +265,7 @@ function MobileApp() {
       />
     );
   return (
-    <NativeTabNavigation tab={tab} onChange={setTab}>
+    <NativeTabNavigation tab={tab} onChange={setTab} showVideos={showVideos}>
     <View style={styles.screen}>
       <View style={{ paddingHorizontal: 22, paddingTop: 12, paddingBottom: 8 }}>
         <Text style={{ color: colors.navy, fontWeight: "700", fontSize: 22, letterSpacing: -0.6 }}>{t("SpineTest")}</Text>
@@ -330,24 +307,6 @@ function MobileApp() {
               />
             </View>
           )}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t("Browse movement videos")}
-            onPress={() => setLibrary(true)}
-            style={[
-              styles.card,
-              {
-                backgroundColor: "#E3EAFE",
-                flexDirection: "row",
-                alignItems: "center",
-              },
-            ]}
-          >
-            <Text style={{ fontSize: 32, color: colors.blue }}>▶</Text>
-            <View style={{ flex: 1, gap: 5 }}>
-              <Text style={styles.h2}>{t("Browse movement videos")}</Text>
-            </View>
-          </Pressable>
         </ScrollView>
       )}
       {tab === "Analysis" &&
@@ -416,6 +375,7 @@ function MobileApp() {
           <ReportScreen key={selected?.id ?? "empty"} assessment={selected} requestId={reportRequest} onRequestHandled={() => setReportRequest(0)} onRotation={() => setFlow("rotation")} />
         </View>
       )}
+      {tab === "Videos" && showVideos && <VideosScreen />}
       {tab === "Settings" && (
         <ScrollView contentContainerStyle={styles.content}>
           <Text style={styles.title}>{t("Settings")}</Text>
@@ -450,62 +410,6 @@ function MobileApp() {
           </View>
         </ScrollView>
       )}
-      <Modal
-        visible={library}
-        animationType="slide"
-        presentationStyle="pageSheet"
-        onRequestClose={() => setLibrary(false)}
-      >
-        <View style={[styles.screen, { paddingTop: 20 }]}>
-          <Header
-            title={t("Video library")}
-            onBack={() => setLibrary(false)}
-            backLabel={t("Done")}
-          />
-          <ScrollView contentContainerStyle={styles.content}>
-            <Text style={styles.title}>{t("Movement videos")}</Text>
-            <Text style={styles.small}>
-              {t("Ask your clinician which movements are suitable for you.")}
-            </Text>
-            {videos.map((video, i) => (
-              <Pressable
-                key={video.id}
-                accessibilityRole="link"
-                accessibilityLabel={t("Play {{title}} on YouTube", { title: t(video.title) })}
-                onPress={() => {
-                  void Linking.openURL(
-                    `https://www.youtube.com/watch?v=${video.id}`,
-                  ).catch(() =>
-                    Alert.alert(t("Could not open video"), t("Try again.")),
-                  );
-                }}
-                style={[
-                  styles.card,
-                  {
-                    backgroundColor: video.color,
-                    minHeight: 135,
-                    borderWidth: 0,
-                  },
-                ]}
-              >
-                <View style={styles.row}>
-                  <Text
-                    style={{
-                      fontSize: 12,
-                      fontWeight: "700",
-                      color: video.accent,
-                    }}
-                  >
-                    0{i + 1} · YOUTUBE
-                  </Text>
-                  <Text style={{ color: video.accent, fontSize: 32 }}>▶</Text>
-                </View>
-                <Text style={styles.h2}>{t(video.title)}</Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-        </View>
-      </Modal>
     </View>
     </NativeTabNavigation>
   );
