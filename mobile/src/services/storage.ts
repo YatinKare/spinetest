@@ -6,10 +6,8 @@ import type {
   Landmarks,
   PhotoMetrics,
 } from "../domain/assessment";
-import { migrateAssessment } from "../domain/assessment";
-import { analyzeStanding } from "../domain/geometry";
+import { assessmentsKey as key, createAssessmentHistory } from "./assessmentHistory";
 
-const key = "spinecare.assessments.v1";
 const onboardingKey = "spinecare.acknowledged.v1";
 function directory() {
   if (!FileSystem.documentDirectory)
@@ -19,41 +17,9 @@ function directory() {
 export function photoUri(assessment: Assessment) {
   return directory() + assessment.photo.filename;
 }
-export async function loadAssessments(): Promise<Assessment[]> {
-  const raw = await AsyncStorage.getItem(key);
-  if (!raw) return [];
-  const parsed: unknown = JSON.parse(raw);
-  if (
-    !Array.isArray(parsed) ||
-    parsed.some(
-      (item) =>
-        ![1, 2].includes(item?.schemaVersion) ||
-        typeof item?.id !== "string" ||
-        !/^\d+-[a-z0-9]+$/.test(item.id) ||
-        !item?.photo ||
-        item.photo.filename !== `${item.id}.jpg` ||
-        !Number.isFinite(Date.parse(item.createdAt)) ||
-        !Array.isArray(item.photo.points) ||
-        !item?.rotation,
-    )
-  )
-    throw new Error("Saved assessment data could not be read.");
-  return parsed.map((rawItem: unknown) => {
-    const item = migrateAssessment(rawItem);
-    const result = analyzeStanding(item.photo.points, item.photo);
-    if (
-      !result.valid ||
-      Object.values(item.rotation).some(
-        (r) =>
-          !r ||
-          !Number.isFinite(r.degrees) ||
-          !Number.isFinite(r.calibrationDegrees),
-      )
-    )
-      throw new Error("Saved assessment data could not be read.");
-    return { ...item, photo: { ...item.photo, metrics: result.metrics } };
-  });
-}
+export const { loadAssessments, deleteAssessment } = createAssessmentHistory(
+  AsyncStorage, removeAssessmentPhoto,
+);
 export async function saveAssessments(assessments: Assessment[]) {
   await AsyncStorage.setItem(key, JSON.stringify(assessments));
 }

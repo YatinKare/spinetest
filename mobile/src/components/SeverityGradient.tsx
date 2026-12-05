@@ -1,4 +1,6 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
+import { severityAccessibilitySummary } from "../domain/severityAccessibility";
 import { View } from "react-native";
 import Svg, {
   Circle,
@@ -24,18 +26,20 @@ const TRACK_Y = (VIEW_HEIGHT - TRACK_HEIGHT) / 2;
 const TRACK_CENTER_Y = VIEW_HEIGHT / 2;
 
 export function SeverityGradient({ rotation }: { rotation: RotationLike }) {
+  const { t } = useTranslation();
   const position = severityPositionFromRotation(rotation);
   if (position == null) return null;
 
   const xCenter = TRACK_X + position * TRACK_WIDTH;
 
   return (
-    <View testID="severity-gradient" style={{ width: "100%", paddingVertical: 2 }}>
+    <View testID="severity-gradient" accessible accessibilityRole="image" accessibilityLabel={severityAccessibilitySummary(rotation, t) ?? undefined} style={{ width: "100%", paddingVertical: 2 }}>
       <Svg
         width="100%"
         height={VIEW_HEIGHT}
         viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
-        accessible={false}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
       >
         <Defs>
           <LinearGradient id="severityScale" x1="0%" y1="0%" x2="100%" y2="0%">
