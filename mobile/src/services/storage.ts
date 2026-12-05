@@ -6,6 +6,7 @@ import type {
   Landmarks,
   PhotoMetrics,
 } from "../domain/assessment";
+import { clearPostureReminder } from "./postureReminders";
 import { assessmentsKey as key, createAssessmentHistory } from "./assessmentHistory";
 
 const onboardingKey = "spinecare.acknowledged.v1";
@@ -55,6 +56,7 @@ export const acknowledge = async () => {
   await AsyncStorage.setItem(onboardingKey, "yes");
 };
 export async function clearLocalData() {
+  await clearPostureReminder();
   await FileSystem.deleteAsync(directory(), { idempotent: true });
   if (FileSystem.cacheDirectory)
     await FileSystem.deleteAsync(`${FileSystem.cacheDirectory}reports/`, {
