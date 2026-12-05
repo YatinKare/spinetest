@@ -111,16 +111,22 @@ jobs:
             DIFF_RANGE="origin/${BASE_REF:-main}...HEAD"
           fi
 
-          git -c core.quotepath=false diff --name-only --diff-filter=AMR "$DIFF_RANGE" | python3 - <<'PY'
+          CHANGED_LIST="$RUNNER_TEMP/pr-hygiene-files.txt"
+          git -c core.quotepath=false diff --name-only --diff-filter=AMR "$DIFF_RANGE" > "$CHANGED_LIST"
+          python3 - "$CHANGED_LIST" <<'PY'
           import os
-          from pathlib import PurePosixPath
+          from pathlib import Path, PurePosixPath
           import sys
 
           MEDIA_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".mp4", ".mov", ".gif"}
           ALLOWED_MEDIA_PREFIXES = ("mobile/assets/", "assets/")
           has_allow_docs = os.environ.get("HAS_ALLOW_DOCS", "").lower() == "true"
 
-          files = [line.strip() for line in sys.stdin if line.strip()]
+          files = [
+              line.strip()
+              for line in Path(sys.argv[1]).read_text(encoding="utf-8").splitlines()
+              if line.strip()
+          ]
           errors = []
 
           for path in files:
