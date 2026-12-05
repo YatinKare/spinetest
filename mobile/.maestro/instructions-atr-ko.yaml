@@ -30,19 +30,18 @@ tags:
 - assertVisible: "휴대전화 위치"
 - assertVisible: ".*케이스를 벗기세요. 화면을 위로 향하게 하고 긴 변을 등에 가로로 댑니다.*"
 - assertVisible: ".*누르지 말고 가볍게 대세요. 2초 동안 움직이지 마세요.*"
-- assertVisible: "흉추 상부"
-- assertVisible: "흉추 중부"
-- assertVisible: "요추"
+- assertVisible: "흉추 \\(T1–T12\\)"
+- assertVisible: "요추 \\(L1–L5\\)"
 - waitForAnimationToEnd:
     timeout: 3500
 - repeat:
     times: 8
     commands:
-      - assertVisible: "요추"
+      - assertVisible: "요추 \\(L1–L5\\)"
 - repeat:
     times: 8
     commands:
-      - assertVisible: "흉추 상부"
+      - assertVisible: "흉추 \\(T1–T12\\)"
 - takeScreenshot: forward-bend-atr-instructions-ko
 - stopRecording
 # Stop before calibration starts; no simulated sensor readings are produced.

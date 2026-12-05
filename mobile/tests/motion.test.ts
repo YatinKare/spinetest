@@ -54,10 +54,10 @@ test("captures once after two seconds of stable readings and repeats consistentl
 test("motion, axis error, sample gaps, jitter and nonlevel calibration interrupt capture", () => {
   for (const disturbance of [
     null,
-    { ...sample(1000), acceleration: 0.5 },
+    { ...sample(1000), acceleration: 0.7 },
     { ...sample(1000), rotationSpeed: 5 },
     { ...sample(1000), crossTilt: 20 },
-    sample(1000, 10),
+    sample(1000, 10.1),
   ]) {
     const capture = new SteadyCapture();
     for (let t = 0; t < 1000; t += 50) capture.update(sample(t));
@@ -91,4 +91,25 @@ test("vibration without a changed orientation cannot arm another regional captur
   for (let i = 0; i < 4; i++) {
     assert.equal(gate.update({ ...sample(1500 + i * 50), crossTilt: 30 }), i === 3);
   }
+});
+
+
+test("handheld breathing sway locks while calibration retains tight gates", () => {
+  for (const calibration of [false, true]) {
+    const capture = new SteadyCapture();
+    let captured = false;
+    for (let i = 0; i <= 45; i++) {
+      const state = capture.update({ ...sample(i * 50, 1 + Math.sin(i) * 0.9), acceleration: 0.5 }, calibration);
+      if (state.result) captured = true;
+    }
+    assert.equal(captured, !calibration);
+  }
+  const capture = new SteadyCapture();
+  for (let i = 0; i <= 45; i++) assert.equal(capture.update(sample(i * 50, 1 + Math.sin(i) * 0.5), true).result, undefined);
+});
+
+test("two seconds still requires 25 samples and timestamps must advance", () => {
+  const capture = new SteadyCapture();
+  for (let i = 0; i < 15; i++) assert.equal(capture.update(sample(i * 150)).result, undefined);
+  assert.equal(capture.update(sample(2100)).progress, 0);
 });

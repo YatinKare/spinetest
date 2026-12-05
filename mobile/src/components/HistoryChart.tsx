@@ -7,8 +7,7 @@ import { historyAxis, historySessions, regionalRuns, rotationDirection, signedDe
 import { colors, styles } from "../theme";
 
 const seriesColors: Record<Region, string> = {
-  upperThoracic: colors.blue,
-  mainThoracic: "#167D8C",
+  thoracic: colors.blue,
   lumbar: "#7352AA",
 };
 export function HistoryChart({
@@ -27,7 +26,7 @@ export function HistoryChart({
   });
   const sessions = useMemo(() => historySessions(assessments), [assessments]);
   const axis = useMemo(() => historyAxis(sessions), [sessions]);
-  const [region, setRegion] = useState<Region>("upperThoracic");
+  const [region, setRegion] = useState<Region>("thoracic");
   const [selection, setSelection] = useState(selectedId);
   const [width, setWidth] = useState(0);
   useEffect(() => { setSelection(selectedId); }, [selectedId]);

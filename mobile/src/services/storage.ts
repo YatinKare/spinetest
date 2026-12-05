@@ -6,6 +6,7 @@ import type {
   Landmarks,
   PhotoMetrics,
 } from "../domain/assessment";
+import { migrateAssessment } from "../domain/assessment";
 import { analyzeStanding } from "../domain/geometry";
 
 const key = "spinecare.assessments.v1";
@@ -26,7 +27,7 @@ export async function loadAssessments(): Promise<Assessment[]> {
     !Array.isArray(parsed) ||
     parsed.some(
       (item) =>
-        item?.schemaVersion !== 1 ||
+        ![1, 2].includes(item?.schemaVersion) ||
         typeof item?.id !== "string" ||
         !/^\d+-[a-z0-9]+$/.test(item.id) ||
         !item?.photo ||
@@ -37,7 +38,8 @@ export async function loadAssessments(): Promise<Assessment[]> {
     )
   )
     throw new Error("Saved assessment data could not be read.");
-  return parsed.map((item: Assessment) => {
+  return parsed.map((rawItem: unknown) => {
+    const item = migrateAssessment(rawItem);
     const result = analyzeStanding(item.photo.points, item.photo);
     if (
       !result.valid ||
@@ -65,7 +67,7 @@ export async function createAssessment(
   await FileSystem.makeDirectoryAsync(directory(), { intermediates: true });
   await FileSystem.copyAsync({ from: photo.uri, to: directory() + filename });
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     id,
     createdAt: new Date().toISOString(),
     photo: {

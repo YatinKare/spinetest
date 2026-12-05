@@ -6,7 +6,7 @@ import { colors, styles } from "../theme";
 import { InstructionScene } from "./InstructionScene";
 
 export function ForwardBendGuide({
-  region = "mainThoracic",
+  region = "thoracic",
   animated = true,
 }: {
   region?: Region;
@@ -26,6 +26,9 @@ export function ForwardBendGuide({
           { region: t(regionLabels[region]).toLowerCase() },
         )}
       />
+      <Text style={styles.small}>{t(region === "thoracic"
+        ? "Thoracic T1–T12: place at the most prominent rib hump."
+        : "Lumbar L1–L5: place at the most prominent lumbar muscle prominence.")}</Text>
       <View style={{ flexDirection: "row", gap: 6 }}>
         {regions.map((key) => {
           const selected = key === region;

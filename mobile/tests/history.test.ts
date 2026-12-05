@@ -5,7 +5,7 @@ import { historyAxis, historySessions, regionalDegrees, regionalRuns, rotationDi
 
 function session(id: string, createdAt: string, values: Partial<Record<Region, number>> = {}): Assessment {
   return {
-    schemaVersion: 1, id, createdAt,
+    schemaVersion: 2, id, createdAt,
     photo: {
       filename: `${id}.jpg`, width: 100, height: 200,
       points: [{ x: 50, y: 10 }, { x: 50, y: 60 }, { x: 50, y: 110 }, { x: 25, y: 50 }, { x: 75, y: 50 }],
@@ -27,30 +27,29 @@ test("sorts actual instants across time zones and preserves distinct equal-time 
 });
 
 test("zero is a real reading, absent regions and non-finite readings are gaps", () => {
-  const value = session("a", "2026-01-01", { upperThoracic: 0, mainThoracic: NaN, lumbar: Infinity });
-  assert.equal(regionalDegrees(value, "upperThoracic"), 0);
-  assert.equal(regionalDegrees(value, "mainThoracic"), null);
+  const value = session("a", "2026-01-01", { thoracic: 0, lumbar: Infinity });
+  assert.equal(regionalDegrees(value, "thoracic"), 0);
   assert.equal(regionalDegrees(value, "lumbar"), null);
   assert.equal(regionalDegrees(session("b", "2026-01-02"), "lumbar"), null);
-  value.rotation.upperThoracic!.region = "lumbar";
-  assert.equal(regionalDegrees(value, "upperThoracic"), null);
+  value.rotation.thoracic!.region = "lumbar";
+  assert.equal(regionalDegrees(value, "thoracic"), null);
 });
 
 test("missing regional sessions break lines without discarding other regional readings", () => {
   const data = historySessions([
-    session("a", "2026-01-01", { upperThoracic: -4, lumbar: 2 }),
-    session("b", "2026-01-02", { upperThoracic: 0, lumbar: 3 }),
+    session("a", "2026-01-01", { thoracic: -4, lumbar: 2 }),
+    session("b", "2026-01-02", { thoracic: 0, lumbar: 3 }),
     session("c", "2026-01-03", { lumbar: 4 }),
-    session("d", "2026-01-04", { upperThoracic: 5 }),
-    session("e", "2026-01-05", { upperThoracic: NaN }),
+    session("d", "2026-01-04", { thoracic: 5 }),
+    session("e", "2026-01-05", { thoracic: NaN }),
   ]);
-  assert.deepEqual(regionalRuns(data, "upperThoracic"), [[0, 1], [3]]);
+  assert.deepEqual(regionalRuns(data, "thoracic"), [[0, 1], [3]]);
   assert.deepEqual(regionalRuns(data, "lumbar"), [[0, 1, 2]]);
-  assert.deepEqual(data.map((entry) => entry.values.upperThoracic), [-4, 0, null, 5, null]);
+  assert.deepEqual(data.map((entry) => entry.values.thoracic), [-4, 0, null, 5, null]);
 });
 
 test("axis covers every region using signed degrees and never photo percentages", () => {
-  const value = session("a", "2026-01-01", { upperThoracic: -7, mainThoracic: 23, lumbar: 0 });
+  const value = session("a", "2026-01-01", { thoracic: -7, lumbar: 23 });
   value.photo.metrics.lowerBackOffset = 1000000;
   const axis = historyAxis(historySessions([value]));
   assert.equal(axis.extent, 50);
@@ -63,7 +62,7 @@ test("empty and one-session histories need no invented observations", () => {
   assert.equal(historyAxis([]).extent, 5);
   const data = historySessions([session("a", "2026-01-01", { lumbar: -0 })]);
   assert.deepEqual(regionalRuns(data, "lumbar"), [[0]]);
-  assert.equal(data[0]!.values.mainThoracic, null);
+  assert.equal(data[0]!.values.thoracic, null);
   assert.equal(historyAxis(data).extent, 5);
 });
 

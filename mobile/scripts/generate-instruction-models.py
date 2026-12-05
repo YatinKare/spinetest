@@ -101,12 +101,11 @@ def validate_generated(source_path, output_paths):
                 f"static default pose differs from animation end pose: {output_path}"
         if output_path.name == "forward-bend-instruction.glb":
             names = {node.get("name"): i for i, node in enumerate(document["nodes"])}
-            assert {"spine_01", "spine_03", "operator-phone"} <= names.keys()
+            assert {"spine_01", "spine_03", "operator-phone", "thoracic", "lumbar"} <= names.keys()
             assert names["operator-phone"] in document["nodes"][names["spine_03"]]["children"]
-            assert set(document["extras"]["phonePlacements"]) == {"upperThoracic", "mainThoracic", "lumbar"}
+            assert set(document["extras"]["phonePlacements"]) == {"thoracic", "lumbar"}
             placements = document["extras"]["phonePlacements"]
-            assert placements["upperThoracic"]["rotation"] == [0.0, 1.0, 0.0, 0.0]
-            assert placements["mainThoracic"]["rotation"] == [0.0, 1.0, 0.0, 0.0]
+            assert placements["thoracic"]["rotation"] == [0.0, 1.0, 0.0, 0.0]
             assert placements["lumbar"]["rotation"][1] > 0.99, 'lumbar screen must face dorsally'
             assert all(abs(placement["clearanceMeters"] - 0.007) < 1e-6 for placement in placements.values()), \
                 "each selected phone face must keep 7 mm clearance from the final skinned back"

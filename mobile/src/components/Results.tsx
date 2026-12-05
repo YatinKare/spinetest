@@ -85,6 +85,8 @@ export function Findings({
         {hasRotation && <SpineView assessment={assessment} />}
         {hasRotation && <View style={styles.card}>
           <Text style={styles.h2}>{t("Trunk rotation")}</Text>
+          <Text style={styles.small}>{t("Thoracic T1–T12: place at the most prominent rib hump.")}</Text>
+          <Text style={styles.small}>{t("Lumbar L1–L5: place at the most prominent lumbar muscle prominence.")}</Text>
           {regions.map((region) => {
             const reading = assessment.rotation[region];
             return (
@@ -201,7 +203,7 @@ export function ReportScreen({ assessment, requestId = 0, onRequestHandled, onRo
           <Text style={styles.small}>{t("Five marked landmarks · six descriptive photo measurements")}</Text>
           <Text style={styles.body}>{t("Trunk rotation")}</Text>
           <Text style={styles.small}>
-            {t("{{count}} of 3 regions recorded", { count: regions.filter((r) => assessment.rotation[r]).length })}
+            {t("{{count}} of 2 zones recorded", { count: regions.filter((r) => assessment.rotation[r]).length })}
           </Text>
           <Text
             style={[
