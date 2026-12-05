@@ -19,6 +19,7 @@ import { localeForLanguage } from "../i18n";
 import { AlignmentPlot } from "./AlignmentPlot";
 import { SpineView } from "./SpineView";
 import { HistoryChart } from "./HistoryChart";
+import { SeverityGradient } from "./SeverityGradient";
 import { BottomAction, Button, Empty, Header } from "./UI";
 
 function confirmPhotoOnlyReport(
@@ -87,6 +88,7 @@ export function Findings({
           <Text style={styles.h2}>{t("Trunk rotation")}</Text>
           <Text style={styles.small}>{t("Thoracic T1–T12: place at the most prominent rib hump.")}</Text>
           <Text style={styles.small}>{t("Lumbar L1–L5: place at the most prominent lumbar muscle prominence.")}</Text>
+          <SeverityGradient rotation={assessment.rotation} />
           {regions.map((region) => {
             const reading = assessment.rotation[region];
             return (
