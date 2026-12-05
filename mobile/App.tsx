@@ -33,6 +33,7 @@ import { StandingFlow } from "./src/components/StandingFlow";
 import { RotationFlow } from "./src/components/RotationFlow";
 import { Findings, ReportScreen } from "./src/components/Results";
 import { VideosScreen } from "./src/components/VideosScreen";
+import { PostureReminderSettings } from "./src/components/PostureReminderSettings";
 import { TwoPersonGuide } from "./src/components/TwoPersonGuide";
 import {
   NativeTabNavigation,
@@ -121,9 +122,17 @@ function MobileApp() {
     setFlow(null);
     setTab("Report");
   }
+  function openReportTab() {
+    setFlow(null);
+    setTab("Report");
+  }
   function openVideos() {
     setFlow(null);
     setTab("Videos");
+  }
+  function openSettings() {
+    setFlow(null);
+    setTab("Settings");
   }
   function deleteData() {
     Alert.alert(
@@ -255,7 +264,6 @@ function MobileApp() {
         assessment={selected}
         assessments={assessments}
         onSelectAssessment={setSelectedId}
-        onVideos={openVideos}
         onClose={() => {
           setFlow(null);
           setTab("Home");
@@ -348,9 +356,11 @@ function MobileApp() {
               assessment={selected}
               assessments={assessments}
               onSelectAssessment={setSelectedId}
-              onVideos={openVideos}
               onRotation={() => setFlow("rotation")}
               onReport={openReport}
+              onReportTab={openReportTab}
+              onVideos={showVideos ? openVideos : undefined}
+              onSettings={openSettings}
             />
           </View>
         ) : (
@@ -379,6 +389,7 @@ function MobileApp() {
       {tab === "Settings" && (
         <ScrollView contentContainerStyle={styles.content}>
           <Text style={styles.title}>{t("Settings")}</Text>
+          {assessments.length > 0 && <PostureReminderSettings />}
           <View style={styles.card}>
             <Text style={styles.h2}>{t("Language")}</Text>
             <LanguagePicker language={i18n.language.startsWith("en") ? "en" : "ko"} onChange={setPreferredLanguage} />
