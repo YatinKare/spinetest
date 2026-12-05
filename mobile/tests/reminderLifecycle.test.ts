@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { URL } from "node:url";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
+import { assessmentsKey, createAssessmentHistory } from "../src/services/assessmentHistory";
 import { createReminderLifecycle } from "../src/services/reminderLifecycle";
 import { reminderBody, type ReminderAdapter } from "../src/domain/postureReminders";
 
@@ -75,7 +76,7 @@ test("clearLocalData cancels the reminder before removing data and preserves lan
       deleteAsync: async (path: string) => { f.events.push(`delete:${path}`); },
     },
     "./postureReminders": { clearPostureReminder: f.lifecycle.clear },
-    "../domain/assessment": {}, "../domain/geometry": {},
+    "./assessmentHistory": { assessmentsKey, createAssessmentHistory },
   });
   await storageService.clearLocalData!();
   assert.equal(f.active.size, 0);
