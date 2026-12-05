@@ -194,7 +194,7 @@ const marker = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  referenceTitle: { flex: 1, textAlign: "center", fontSize: 12, lineHeight: 15 },
+  referenceTitle: { textAlign: "center", fontSize: 12, lineHeight: 15, marginTop: 2 },
   frame: {
     flex: 1,
     minHeight: 240,

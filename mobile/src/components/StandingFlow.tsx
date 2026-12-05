@@ -393,7 +393,9 @@ export function StandingFlow({
           </View>
           {showPhotoExample && (
             <View style={flow.exampleCard}>
-              <Anatomy height={72} />
+              <View style={flow.exampleDiagram}>
+                <Anatomy height={72} />
+              </View>
               <Text style={[styles.small, { flex: 1 }]}>{t("Include the full back from the base of the neck to the pelvis, with the person centered and standing naturally.")}</Text>
             </View>
           )}
@@ -527,6 +529,7 @@ const flow = StyleSheet.create({
   },
   exampleButton: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, backgroundColor: colors.pale },
   exampleButtonText: { color: colors.blue, fontSize: 13, fontWeight: "700" },
+  exampleDiagram: { width: 52, alignItems: "center", justifyContent: "center" },
   exampleCard: {
     marginHorizontal: 22,
     marginBottom: 8,
