@@ -7,9 +7,13 @@ tags:
   - korean
   - english
 ---
+- evalScript: "${output.metroPort = (typeof METRO_PORT !== 'undefined' && METRO_PORT) ? METRO_PORT : '8081'}"
 - launchApp:
     clearState: true
-- tapOn: "http://localhost:8081"
+- openLink: "exp+spinetest://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A${output.metroPort}"
+- tapOn:
+    text: "http://(localhost|127\\.0\\.0\\.1):${output.metroPort}"
+    optional: true
 - tapOn:
     text: "Got it!"
     optional: true

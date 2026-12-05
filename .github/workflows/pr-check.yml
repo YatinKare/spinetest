@@ -1,0 +1,284 @@
+name: PR Check
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      mobile: ${{ steps.detect.outputs.mobile }}
+      native: ${{ steps.detect.outputs.native }}
+      workflows: ${{ steps.detect.outputs.workflows }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Detect changed areas
+        id: detect
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            echo "workflow_dispatch trigger: enabling all checks."
+            {
+              echo "mobile=true"
+              echo "native=true"
+              echo "workflows=true"
+            } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [[ -n "$BASE_SHA" && -n "$HEAD_SHA" ]] \
+            && git rev-parse --verify "${BASE_SHA}^{commit}" >/dev/null 2>&1 \
+            && git rev-parse --verify "${HEAD_SHA}^{commit}" >/dev/null 2>&1; then
+            DIFF_RANGE="${BASE_SHA}...${HEAD_SHA}"
+          else
+            DIFF_RANGE="origin/${BASE_REF:-main}...HEAD"
+          fi
+
+          mapfile -t changed_files < <(git -c core.quotepath=false diff --name-only "$DIFF_RANGE")
+
+          mobile=false
+          native=false
+          workflows=false
+
+          for file in "${changed_files[@]}"; do
+            [[ -z "$file" ]] && continue
+            if [[ "$file" == mobile/* ]]; then
+              mobile=true
+            fi
+            case "$file" in
+              mobile/package.json|mobile/package-lock.json|mobile/app.json|mobile/release/Podfile.lock|.github/workflows/pr-check.yml|scripts/testflight/Gemfile|scripts/testflight/Gemfile.lock|mobile/plugins/*|mobile/locales/*)
+                native=true
+                ;;
+            esac
+            if [[ "$file" == .github/workflows/* ]]; then
+              workflows=true
+            fi
+          done
+
+          echo "Diff range: $DIFF_RANGE (${#changed_files[@]} files)"
+          if (( ${#changed_files[@]} > 0 )); then
+            printf '  %s\n' "${changed_files[@]}"
+          fi
+          {
+            echo "mobile=$mobile"
+            echo "native=$native"
+            echo "workflows=$workflows"
+          } | tee -a "$GITHUB_OUTPUT"
+
+  pr-hygiene:
+    needs: changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check PR diff hygiene
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_REF: ${{ github.base_ref }}
+          HAS_ALLOW_DOCS: ${{ contains(github.event.pull_request.labels.*.name, 'allow-docs') }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$BASE_SHA" && -n "$HEAD_SHA" ]] \
+            && git rev-parse --verify "${BASE_SHA}^{commit}" >/dev/null 2>&1 \
+            && git rev-parse --verify "${HEAD_SHA}^{commit}" >/dev/null 2>&1; then
+            DIFF_RANGE="${BASE_SHA}...${HEAD_SHA}"
+          else
+            DIFF_RANGE="origin/${BASE_REF:-main}...HEAD"
+          fi
+
+          git -c core.quotepath=false diff --name-only --diff-filter=AMR "$DIFF_RANGE" | python3 - <<'PY'
+          import os
+          from pathlib import PurePosixPath
+          import sys
+
+          MEDIA_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".mp4", ".mov", ".gif"}
+          ALLOWED_MEDIA_PREFIXES = ("mobile/assets/", "assets/")
+          has_allow_docs = os.environ.get("HAS_ALLOW_DOCS", "").lower() == "true"
+
+          files = [line.strip() for line in sys.stdin if line.strip()]
+          errors = []
+
+          for path in files:
+              ext = PurePosixPath(path).suffix.lower()
+              if ext in MEDIA_EXTS and not path.startswith(ALLOWED_MEDIA_PREFIXES):
+                  errors.append(
+                      f"{path}: media files ({ext}) are only allowed under mobile/assets/ or assets/"
+                  )
+              if path == "mobile/README.md":
+                  errors.append(
+                      "mobile/README.md: adding or modifying mobile/README.md is disallowed"
+                  )
+              if path.startswith("docs/") and ext == ".md" and not has_allow_docs:
+                  errors.append(
+                      f"{path}: adding or modifying docs/*.md requires the 'allow-docs' PR label"
+                  )
+
+          if errors:
+              for err in errors:
+                  print(f"::error::{err}", file=sys.stderr)
+              sys.exit(1)
+
+          print(f"PR diff hygiene passed ({len(files)} added/modified/renamed files checked).")
+          PY
+      - name: Verify mobile/package.json dependency pins
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          import sys
+
+          pkg_path = Path("mobile/package.json")
+          pkg = json.loads(pkg_path.read_text(encoding="utf-8"))
+
+          errors = []
+          expo_font = pkg.get("dependencies", {}).get("expo-font")
+          if expo_font != "~14.0.12":
+              errors.append(
+                  f'mobile/package.json must keep dependencies["expo-font"] == "~14.0.12" (got {expo_font!r})'
+              )
+
+          image_size = pkg.get("overrides", {}).get("image-size")
+          if not isinstance(image_size, str) or not image_size.startswith("^1."):
+              errors.append(
+                  f'mobile/package.json must pin overrides["image-size"] to "^1.*" (got {image_size!r})'
+              )
+
+          if errors:
+              for err in errors:
+                  print(f"::error file=mobile/package.json::{err}", file=sys.stderr)
+              sys.exit(1)
+
+          print(f"Pinned dependencies OK: expo-font={expo_font}, overrides.image-size={image_size}")
+          PY
+      - name: Lint workflow files
+        if: needs.changes.outputs.workflows == 'true'
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz \
+            --output "$RUNNER_TEMP/actionlint.tar.gz"
+          echo '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  '"$RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          # GitHub supports queue:max; actionlint 1.7.12's schema predates it.
+          # https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency
+          "$RUNNER_TEMP/actionlint" -ignore 'unexpected key "queue" for "concurrency" section' .github/workflows/*.yml
+
+  mobile-check:
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.19.0
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Install mobile dependencies
+        working-directory: mobile
+        run: npm ci --no-audit --no-fund
+      - name: Typecheck and run unit tests
+        working-directory: mobile
+        run: npm run check
+      - name: Run E2E fixture seeder unit tests
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s mobile/e2e -p 'test_*.py' -v
+      - name: Metro JS bundle smoke check (iOS)
+        working-directory: mobile
+        run: npx expo export --platform ios --output-dir /tmp/expo-export-smoke
+
+  ios-native-gate:
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
+    runs-on: macos-26
+    timeout-minutes: 25
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
+      BUNDLE_GEMFILE: ${{ github.workspace }}/scripts/testflight/Gemfile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.19.0
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: ruby/setup-ruby@dded702b094698505298fa97dd589e6cd7f0db38 # v1
+        with:
+          ruby-version: 3.3.6
+          bundler-cache: true
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/Library/Caches/CocoaPods
+            ~/.cocoapods/repos
+          key: ios-pods-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mobile/release/Podfile.lock', 'mobile/package-lock.json', 'scripts/testflight/Gemfile.lock') }}
+      - name: Install mobile dependencies
+        working-directory: mobile
+        run: npm ci --no-audit --no-fund
+      - name: Prebuild iOS native project
+        working-directory: mobile
+        run: npx expo prebuild --platform ios --clean --no-install
+      - name: Verify Podfile.lock with CocoaPods deployment install
+        run: |
+          set -euo pipefail
+          cp mobile/release/Podfile.lock mobile/ios/Podfile.lock
+          cd mobile/ios
+          BUNDLE_GEMFILE="$GITHUB_WORKSPACE/scripts/testflight/Gemfile" bundle exec pod install --deployment
+      - name: Verify iOS entitlements exclude aps-environment
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import plistlib
+          import sys
+
+          entitlements_files = sorted(Path("mobile/ios").glob("*/*.entitlements"))
+          if not entitlements_files:
+              print("No .entitlements files generated under mobile/ios/*/*.entitlements (ok).")
+              sys.exit(0)
+
+          failures = []
+          for path in entitlements_files:
+              with path.open("rb") as f:
+                  data = plistlib.load(f)
+              print(f"Checked {path}: keys={sorted(data.keys())}")
+              if "aps-environment" in data:
+                  failures.append(
+                      f"{path} contains forbidden key 'aps-environment'={data['aps-environment']!r}"
+                  )
+
+          if failures:
+              for msg in failures:
+                  print(f"::error::{msg}", file=sys.stderr)
+              sys.exit(1)
+
+          print("Entitlements check passed: no aps-environment key found.")
+          PY
