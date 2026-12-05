@@ -5,57 +5,97 @@ tags:
   - instructions
   - seeded-fixture
 ---
+- evalScript: "${output.metroPort = (typeof METRO_PORT !== 'undefined' && METRO_PORT) ? METRO_PORT : '8081'}"
 - launchApp:
     clearState: false
+- openLink: "exp+spinetest://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A${output.metroPort}"
+- tapOn:
+    text: "http://(localhost|127\\.0\\.0\\.1):${output.metroPort}"
+    optional: true
+- tapOn:
+    text: "Got it!"
+    optional: true
+- tapOn:
+    text: "Continue"
+    optional: true
+- tapOn:
+    text: "Close"
+    optional: true
+- extendedWaitUntil:
+    visible: "Settings|설정"
+    timeout: 120000
 - runFlow:
     when:
       visible: "설정"
     commands:
       - tapOn: "설정"
       - tapOn: "English"
-- runFlow:
-    when:
-      visible: "Settings"
-    commands:
-      - tapOn: "Settings"
-      - tapOn: "English"
 - tapOn: "Analysis"
 - assertVisible: ".*Continue to trunk rotation.*"
 - startRecording: forward-bend-atr-instructions-en
 - tapOn: "Continue to trunk rotation"
-- assertVisible: "Trunk rotation"
-- assertVisible: ".*Charger-port side.*"
-- assertVisible: ".*Opposite side.*"
-- assertVisible: ".*2 people required.*"
+- assertVisible: "We’ll check 2 areas of your spine"
+- assertVisible: "Middle Back"
+- assertVisible: "Lower Back"
+- repeat:
+    times: 3
+    commands:
+      - waitForAnimationToEnd
+- takeScreenshot: forward-bend-slide1-overview-en
+- tapOn:
+    id: rotation-overview-continue
+- assertVisible: "2 people required"
 - tapOn:
     id: rotation-setup-1
 - tapOn:
     id: rotation-setup-2
-- scrollUntilVisible:
-    element:
-      id: rotation-setup-3
-    direction: DOWN
 - tapOn:
     id: rotation-setup-3
-- scrollUntilVisible:
-    element:
-      id: rotation-setup-4
-    direction: DOWN
+- takeScreenshot: forward-bend-slide2-checklist-en
 - tapOn:
-    id: rotation-setup-4
-- scrollUntilVisible:
-    element:
-      id: rotation-setup-5
-    direction: DOWN
+    id: rotation-checklist-continue
+- assertVisible: "How the patient bends"
+- waitForAnimationToEnd
+- takeScreenshot: forward-bend-slide3a-bend-en
 - tapOn:
-    id: rotation-setup-5
-- scrollUntilVisible:
-    element:
-      id: rotation-setup-6
-    direction: DOWN
+    id: preview-next-btn
+- assertVisible: "Find the highest raised spot"
+- waitForAnimationToEnd
+- takeScreenshot: forward-bend-slide3b-highest-en
 - tapOn:
-    id: rotation-setup-6
-- takeScreenshot: forward-bend-landscape-checklist-en
+    id: preview-region-lumbar
+- waitForAnimationToEnd
+- tapOn:
+    id: preview-region-thoracic
+- waitForAnimationToEnd
+- tapOn:
+    id: preview-next-btn
+- assertVisible: "Place the phone across that spot"
+- waitForAnimationToEnd
+- takeScreenshot: forward-bend-slide3c-phone-en
+- tapOn:
+    id: preview-next-btn
+- assertVisible: "Leave a gap for the spine"
+- waitForAnimationToEnd
+- takeScreenshot: forward-bend-slide3d-hands-en
+- tapOn:
+    id: preview-next-btn
+- assertVisible: "Turn your phone sideways"
+- assertVisible: "Charging port toward the patient’s left"
+- waitForAnimationToEnd
+- takeScreenshot: forward-bend-slide4-flip-en
 - stopRecording
-# Stop before calibration starts; no simulated sensor readings are produced.
-- tapOn: ".*Done"
+- tapOn:
+    id: rotation-back-btn
+- tapOn:
+    id: rotation-back-btn
+- tapOn:
+    id: rotation-back-btn
+- tapOn:
+    id: rotation-back-btn
+- tapOn:
+    id: rotation-back-btn
+- tapOn:
+    id: rotation-back-btn
+- tapOn:
+    id: rotation-back-btn
