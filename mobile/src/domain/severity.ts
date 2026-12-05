@@ -29,20 +29,31 @@ export type SeverityRange = {
 /** AAFP 2020 / Bunnell screening ratio: estimated curve angle = |ATR| * 20/7. */
 export const BUNNELL_RATIO = 20 / 7;
 
-/** Upper bound (degrees) mapped to 1.0 on the visual gradient scale. */
+/** The wordless Results bar maps 0–10° ATR across its full width. */
+export const SEVERITY_SCALE_MAX_ATR = 10;
+
+/** Upper bound used only for normalizing estimated-angle ranges. */
 export const SEVERITY_SCALE_MAX_DEGREES = 50;
 
-/** Normalized positions for faint unmarked reference ticks (10°, 25°, 40° on a 0–50° scale). */
-export const SEVERITY_TICK_POSITIONS = [
-  10 / SEVERITY_SCALE_MAX_DEGREES,
-  25 / SEVERITY_SCALE_MAX_DEGREES,
-  40 / SEVERITY_SCALE_MAX_DEGREES,
-] as const;
+/** The two faint ticks align with the 5° and 7° ATR takeaway-copy thresholds. */
+export const SEVERITY_TICK_POSITIONS = [0.5, 0.7] as const;
 
 const isFiniteNumber = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value);
 
 const clamp01 = (value: number): number => Math.max(0, Math.min(1, value));
+
+/** Position the Results marker using the larger absolute thoracic/lumbar ATR. */
+export function severityPositionFromRotation(rotation: RotationLike): number | null {
+  const thoracic = isFiniteNumber(rotation.thoracic?.degrees)
+    ? rotation.thoracic?.degrees
+    : rotation.mainThoracic?.degrees;
+  const magnitudes = [thoracic, rotation.lumbar?.degrees]
+    .filter(isFiniteNumber)
+    .map(Math.abs);
+  if (magnitudes.length === 0) return null;
+  return clamp01(Math.max(...magnitudes) / SEVERITY_SCALE_MAX_ATR);
+}
 
 /**
  * Convert app sign convention (positive = left side higher) to Ma et al. 2017
