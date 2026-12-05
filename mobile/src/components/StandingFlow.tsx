@@ -25,9 +25,9 @@ import {
 import { analyzeStanding } from "../domain/geometry";
 import { createAssessment, removeAssessmentPhoto } from "../services/storage";
 import { colors, styles } from "../theme";
-import { Anatomy } from "./Anatomy";
 import { BottomAction, Button, Header } from "./UI";
 import { PhotoMarker } from "./PhotoMarker";
+import { Anatomy } from "./Anatomy";
 import { InstructionScene } from "./InstructionScene";
 
 const instructions = [
@@ -60,7 +60,7 @@ export function StandingFlow({
   >("instructions");
   const [page, setPage] = useState(0);
   const [cameraAttempt, setCameraAttempt] = useState(0);
-  const { width } = useWindowDimensions();
+  const { width, height: screenHeight } = useWindowDimensions();
   const slides = useRef<ScrollView>(null),
     camera = useRef<CameraView>(null);
   const [permission, requestPermission, refreshPermission] = useCameraPermissions();
@@ -68,11 +68,16 @@ export function StandingFlow({
   const [photo, setPhoto] = useState<CapturedPhoto | null>(null),
     [points, setPoints] = useState<Point[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
+  const [showPhotoExample, setShowPhotoExample] = useState(false);
   const undo = useRef<Point[][]>([]);
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [ready, setReady] = useState(false);
   const cameraActive = useIsFocusedCamera();
+  const reviewImageMaxHeight = Math.max(
+    160,
+    screenHeight - (showPhotoExample ? 390 : 300),
+  );
   useEffect(() => {
     const listener = AppState.addEventListener("change", (state) => {
       if (state === "active") void refreshPermission().catch(() => {});
@@ -291,9 +296,17 @@ export function StandingFlow({
       )}
       {step === "camera" && (
         <>
-          <View style={{ paddingHorizontal: 22, paddingBottom: 12 }}>
-            <Text style={styles.h2}>{t("Frame the standing back")}</Text>
-            <Text style={styles.small}>{t("Feet level · arms relaxed · phone level")}</Text>
+          <View style={flow.cameraToolbar}>
+            <Text style={styles.small}>{t("Frame neck to pelvis")}</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("Capture reminders")}
+              onPress={() => Alert.alert(t("Capture reminders"), t("Stand facing away, relax the arms, keep the phone level, and include the back from neck to pelvis."))}
+              hitSlop={10}
+              style={flow.infoButton}
+            >
+              <Text style={flow.infoText}>i</Text>
+            </Pressable>
           </View>
           {!permission ? (
             <ActivityIndicator />
@@ -358,7 +371,7 @@ export function StandingFlow({
             </View>
           )}
           <BottomAction
-            label={t("Take photo")}
+            label={t("Take photo for review")}
             onPress={() => void capture()}
             disabled={!permission?.granted || !ready}
             busy={busy}
@@ -367,15 +380,40 @@ export function StandingFlow({
       )}
       {step === "capture" && photo && (
         <>
-          <View style={{ padding: 22, gap: 8 }}>
+          <View style={flow.reviewHeader}>
             <Text style={styles.h2}>{t("Check the photo")}</Text>
-            <Text style={styles.small}>
-              {t("The back must be clear from neck to pelvis. Check that the person is standing naturally.")}
-            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: showPhotoExample }}
+              onPress={() => setShowPhotoExample((visible) => !visible)}
+              style={flow.exampleButton}
+            >
+              <Text style={flow.exampleButtonText}>{t("Framing example")}</Text>
+            </Pressable>
           </View>
+          {showPhotoExample && (
+            <View style={flow.exampleCard}>
+              <View style={flow.exampleDiagram}>
+                <Anatomy height={72} />
+              </View>
+              <Text style={[styles.small, { flex: 1 }]}>{t("Include the full back from the base of the neck to the pelvis, with the person centered and standing naturally.")}</Text>
+            </View>
+          )}
           <Image
             source={{ uri: photo.uri }}
-            style={flow.photo}
+            style={[
+              flow.photo,
+              {
+                  width: Math.min(
+                    width - 24,
+                    reviewImageMaxHeight * (photo.width / photo.height),
+                  ),
+                  height: Math.min(
+                    reviewImageMaxHeight,
+                    (width - 24) * (photo.height / photo.width),
+                  ),
+              },
+            ]}
             resizeMode="contain"
           />
           <View style={{ padding: 16, gap: 10 }}>
@@ -465,6 +503,44 @@ export function StandingFlow({
   );
 }
 const flow = StyleSheet.create({
+  cameraToolbar: {
+    paddingHorizontal: 22,
+    paddingVertical: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  infoButton: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 1,
+    borderColor: colors.line,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  infoText: { color: colors.blue, fontSize: 18, fontWeight: "800" },
+  reviewHeader: {
+    paddingHorizontal: 22,
+    paddingVertical: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  exampleButton: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, backgroundColor: colors.pale },
+  exampleButtonText: { color: colors.blue, fontSize: 13, fontWeight: "700" },
+  exampleDiagram: { width: 52, alignItems: "center", justifyContent: "center" },
+  exampleCard: {
+    marginHorizontal: 22,
+    marginBottom: 8,
+    padding: 8,
+    minHeight: 84,
+    borderRadius: 16,
+    backgroundColor: colors.pale,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
   camera: {
     flex: 1,
     marginHorizontal: 12,
@@ -480,9 +556,8 @@ const flow = StyleSheet.create({
     opacity: 0.7,
   },
   photo: {
-    flex: 1,
-    marginHorizontal: 12,
-    borderRadius: 20,
-    backgroundColor: colors.navy,
+    alignSelf: "center",
+    marginVertical: 4,
+    borderRadius: 12,
   },
 });

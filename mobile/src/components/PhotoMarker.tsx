@@ -123,73 +123,83 @@ export function PhotoMarker({
     transform: [{ scale: 1 / zoom.value }],
   }));
   return (
-    <View style={marker.frame} onLayout={(e) => setSize(e.nativeEvent.layout)}>
-      {size.width > 0 && (
-        <GestureDetector
-          gesture={Gesture.Race(tap, Gesture.Simultaneous(pan, pinch))}
-        >
-          <Animated.View
-            style={StyleSheet.absoluteFill}
-            accessible
-            accessibilityLabel={t("Photo marking canvas. Pinch to zoom, drag to pan, tap to place the current landmark.")}
-          >
-            <Animated.View
-              style={[
-                {
-                  position: "absolute",
-                  width: photo.width * fit,
-                  height: photo.height * fit,
-                  left: (size.width - photo.width * fit) / 2,
-                  top: (size.height - photo.height * fit) / 2,
-                },
-                imageStyle,
-              ]}
-            >
-              <Image
-                source={{ uri: photo.uri }}
-                style={StyleSheet.absoluteFill}
-                resizeMode="stretch"
-              />
-              {points.map((point, index) => (
-                <Animated.View
-                  key={index}
-                  pointerEvents="none"
-                  style={[
-                    marker.dot,
-                    { left: point.x * fit - 10, top: point.y * fit - 10 },
-                    dotStyle,
-                  ]}
-                >
-                  <Text style={marker.number}>{index + 1}</Text>
-                </Animated.View>
-              ))}
-            </Animated.View>
-          </Animated.View>
-        </GestureDetector>
-      )}
-      <View pointerEvents="none" style={marker.example}>
-        <Glass style={{ padding: 7, width: 92, borderRadius: 18 }}>
-          <Anatomy height={112} landmark={active} />
-          <Text
-            style={[
-              styles.small,
-              { textAlign: "center", fontSize: 10, lineHeight: 13 },
-            ]}
-          >
+    <View style={marker.container}>
+      <View style={marker.reference} pointerEvents="none">
+        <Glass style={marker.referenceCard}>
+          <Anatomy height={54} landmark={active} />
+          <Text style={[styles.small, marker.referenceTitle]}>
             {t(landmarks[active]!.title)}
           </Text>
         </Glass>
+      </View>
+      <View
+        style={marker.frame}
+        onLayout={(e) => setSize(e.nativeEvent.layout)}
+      >
+        {size.width > 0 && (
+          <GestureDetector
+            gesture={Gesture.Race(tap, Gesture.Simultaneous(pan, pinch))}
+          >
+            <Animated.View
+              style={StyleSheet.absoluteFill}
+              accessible
+              accessibilityLabel={t("Photo marking canvas. Pinch to zoom, drag to pan, tap to place the current landmark.")}
+            >
+              <Animated.View
+                style={[
+                  {
+                    position: "absolute",
+                    width: photo.width * fit,
+                    height: photo.height * fit,
+                    left: (size.width - photo.width * fit) / 2,
+                    top: (size.height - photo.height * fit) / 2,
+                  },
+                  imageStyle,
+                ]}
+              >
+                <Image
+                  source={{ uri: photo.uri }}
+                  style={StyleSheet.absoluteFill}
+                  resizeMode="stretch"
+                />
+                {points.map((point, index) => (
+                  <Animated.View
+                    key={index}
+                    pointerEvents="none"
+                    style={[
+                      marker.dot,
+                      { left: point.x * fit - 10, top: point.y * fit - 10 },
+                      dotStyle,
+                    ]}
+                  >
+                    <Text style={marker.number}>{index + 1}</Text>
+                  </Animated.View>
+                ))}
+              </Animated.View>
+            </Animated.View>
+          </GestureDetector>
+        )}
       </View>
     </View>
   );
 }
 const marker = StyleSheet.create({
+  container: { flex: 1, minHeight: 240, marginHorizontal: 12 },
+  reference: { alignItems: "center", justifyContent: "center", paddingBottom: 8 },
+  referenceCard: {
+    width: 128,
+    minHeight: 92,
+    borderRadius: 18,
+    padding: 6,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  referenceTitle: { textAlign: "center", fontSize: 12, lineHeight: 15, marginTop: 2 },
   frame: {
     flex: 1,
     minHeight: 240,
     backgroundColor: "#111B2E",
     overflow: "hidden",
-    marginHorizontal: 12,
     borderRadius: 24,
   },
   dot: {
@@ -204,5 +214,4 @@ const marker = StyleSheet.create({
     justifyContent: "center",
   },
   number: { color: colors.white, fontSize: 9, fontWeight: "800" },
-  example: { position: "absolute", right: 10, top: 10 },
 });
