@@ -13,7 +13,6 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import Svg, { Line, Path, Rect } from "react-native-svg";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as FileSystem from "expo-file-system/legacy";
 import { useIsFocusedCamera } from "../services/useIsFocusedCamera";
@@ -28,6 +27,7 @@ import { createAssessment, removeAssessmentPhoto } from "../services/storage";
 import { colors, styles } from "../theme";
 import { BottomAction, Button, Header } from "./UI";
 import { PhotoMarker } from "./PhotoMarker";
+import { Anatomy } from "./Anatomy";
 import { InstructionScene } from "./InstructionScene";
 
 const instructions = [
@@ -333,7 +333,7 @@ export function StandingFlow({
                 />
               )}
               <View pointerEvents="none" style={flow.overlay}>
-                <StandingBackGuide />
+                <Anatomy silhouette height={420} />
               </View>
             </View>
           ) : (
@@ -393,7 +393,7 @@ export function StandingFlow({
           </View>
           {showPhotoExample && (
             <View style={flow.exampleCard}>
-              <StandingBackGuide compact />
+              <Anatomy height={72} />
               <Text style={[styles.small, { flex: 1 }]}>{t("Include the full back from the base of the neck to the pelvis, with the person centered and standing naturally.")}</Text>
             </View>
           )}
@@ -558,20 +558,3 @@ const flow = StyleSheet.create({
     borderRadius: 12,
   },
 });
-
-function StandingBackGuide({ compact = false }: { compact?: boolean }) {
-  return (
-    <Svg
-      width={compact ? 76 : "76%"}
-      height={compact ? 72 : "100%"}
-      viewBox="0 0 220 360"
-    >
-      <Rect x="34" y="20" width="152" height="320" rx="68" fill="rgba(255,255,255,0.05)" stroke="white" strokeWidth="2" strokeDasharray="7 7" />
-      <Path d="M82 57 Q110 43 138 57 L162 83 L151 120 L145 184 Q110 198 75 184 L69 120 L58 83 Z" fill="rgba(255,255,255,0.13)" stroke="white" strokeWidth="3" strokeLinejoin="round" />
-      <Path d="M110 61 L110 183 M79 96 Q93 108 101 127 M141 96 Q127 108 119 127" fill="none" stroke="white" strokeWidth="2" strokeDasharray="5 6" opacity="0.8" />
-      <Line x1="58" y1="64" x2="162" y2="64" stroke="white" strokeWidth="2" />
-      <Line x1="58" y1="191" x2="162" y2="191" stroke="white" strokeWidth="2" />
-      {!compact && <Path d="M48 55 L48 200 M42 62 L48 54 L54 62 M42 193 L48 201 L54 193" fill="none" stroke="white" strokeWidth="2" />}
-    </Svg>
-  );
-}
