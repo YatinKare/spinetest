@@ -4,6 +4,7 @@ import i18n from "../src/i18n";
 import { takeawayCopy } from "../src/domain/resultsTakeaway";
 
 test("all rendered takeaway bullets have explicit English and Korean translations", () => {
+  assert.equal(i18n.t("Final takeaway", { lng: "ko" }), "종합 분석");
   for (const lng of ["en", "ko"] as const) {
     const resource = i18n.getResourceBundle(lng, "translation");
     for (const { key } of Object.values(takeawayCopy).flat()) {

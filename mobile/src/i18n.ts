@@ -259,7 +259,7 @@ const ko: Record<string, string> = {
   "I understand this is not a medical diagnosis.": "이 결과가 의학적 진단이 아님을 이해합니다.", Continue: "계속", Retry: "다시 시도", "Delete local data": "기기 데이터 삭제",
   "Local data could not be opened. Retry before starting an assessment.": "기기 데이터를 열 수 없습니다. 검사를 시작하기 전에 다시 시도하세요.", "Your acknowledgment could not be saved. Try again.": "확인 내용을 저장하지 못했습니다. 다시 시도하세요.",
   Home: "홈", Analysis: "분석", Report: "보고서", Videos: "영상", Settings: "설정", "POSTURE OBSERVATIONS": "자세 관찰",
-  "Final takeaway": "마지막 요약", "Posture reminders": "자세 알림",
+  "Final takeaway": "종합 분석", "Posture reminders": "자세 알림",
   "The recorded readings showed small side-to-side differences.": "기록된 측정값에서 좌우 차이가 작게 나타났습니다.",
   "Home measurements have limits. Consult a clinician for pain, posture concerns or changes.": "가정에서의 측정에는 한계가 있습니다. 통증, 자세에 대한 우려나 변화가 있으면 의료 전문가와 상담하세요.",
   "For stability training, try a few exercises from the Videos tab.": "몸통 안정화를 위해 영상 탭에서 운동을 몇 가지 해 보세요.",
