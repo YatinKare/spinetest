@@ -55,10 +55,10 @@ test("captures once after two seconds of stable readings and repeats consistentl
 test("motion, axis error, sample gaps, jitter and nonlevel calibration interrupt capture", () => {
   for (const disturbance of [
     null,
-    { ...sample(1000), acceleration: 0.7 },
-    { ...sample(1000), rotationSpeed: 5 },
-    { ...sample(1000), crossTilt: 20 },
-    sample(1000, 10.1),
+    { ...sample(1000), acceleration: 2.5 },
+    { ...sample(1000), rotationSpeed: 30 },
+    { ...sample(1000), crossTilt: 32 },
+    sample(1000, 14),
   ]) {
     const capture = new SteadyCapture();
     for (let t = 0; t < 1000; t += 50) capture.update(sample(t));
@@ -90,23 +90,33 @@ test("vibration without a changed orientation cannot arm another regional captur
     );
   }
   for (let i = 0; i < 4; i++) {
-    assert.equal(gate.update({ ...sample(1500 + i * 50), crossTilt: 30 }), i === 3);
+    assert.equal(gate.update({ ...sample(1500 + i * 50), crossTilt: 40 }), i === 3);
   }
 });
 
 
-test("handheld breathing sway locks while calibration retains tight gates", () => {
+test("handheld breathing sway and 30 deg back-forth tilt lock while calibration keeps tighter motion gates", () => {
   for (const calibration of [false, true]) {
     const capture = new SteadyCapture();
     let captured = false;
     for (let i = 0; i <= 45; i++) {
-      const state = capture.update({ ...sample(i * 50, 1 + Math.sin(i) * 0.9), acceleration: 0.5 }, calibration);
+      const state = capture.update(
+        {
+          ...sample(i * 50, 1 + Math.sin(i) * 2.0),
+          acceleration: 1.4,
+          rotationSpeed: 15,
+          crossTilt: 25,
+        },
+        calibration,
+      );
       if (state.result) captured = true;
     }
     assert.equal(captured, !calibration);
   }
   const capture = new SteadyCapture();
-  for (let i = 0; i <= 45; i++) assert.equal(capture.update(sample(i * 50, 1 + Math.sin(i) * 0.5), true).result, undefined);
+  for (let i = 0; i <= 45; i++) {
+    assert.equal(capture.update(sample(i * 50, 1 + Math.sin(i) * 1.0), true).result, undefined);
+  }
 });
 
 test("two seconds still requires 25 samples and timestamps must advance", () => {
@@ -124,11 +134,46 @@ test("upright landscape rejects flat screen-up, screen-down and opposite chargin
   assert.equal(isOppositeLandscape({ at: 1, acceleration: { x: 0, y: 0, z: 0 }, accelerationIncludingGravity: { x: 0, y: 0, z: -9.81 }, rotationSpeed: 0 }), false);
   assert.equal(isOppositeLandscape({ at: 1, acceleration: { x: 0, y: 0, z: 0 }, accelerationIncludingGravity: { x: 9.81, y: 0, z: 0 }, rotationSpeed: 0 }), false);
 });
-test("upright landscape calibrates level and rejects sideways lean", () => {
+test("gradual settling trims early out-of-range samples instead of resetting to zero", () => {
+  const capture = new SteadyCapture();
+  capture.update(sample(0, 12));
+  capture.update(sample(50, 9));
+  let result;
+  for (let i = 2; i <= 42; i++) {
+    const state = capture.update(sample(i * 50, 6));
+    if (i === 2) assert.ok(state.progress > 0);
+    if (state.result) result = state.result;
+  }
+  assert.ok(result);
+  assert.ok(Math.abs(result.degrees - 6) < 0.2);
+});
+
+test("upright landscape calibrates level with relaxed back-forth lean and rejects extreme lean", () => {
   const capture = new SteadyCapture();
   let result;
-  for (let i = 0; i <= 40; i++) result = capture.update(fusedTilt({ at: i * 50, acceleration: { x: 0, y: 0, z: 0 }, accelerationIncludingGravity: { x: 9.81, y: 0, z: 0 }, rotationSpeed: 0 }), true);
+  for (let i = 0; i <= 40; i++) {
+    result = capture.update(
+      fusedTilt({
+        at: i * 50,
+        acceleration: { x: 0, y: 0, z: 0 },
+        accelerationIncludingGravity: { x: 8.8, y: 0, z: 4.3 },
+        rotationSpeed: 3,
+      }),
+      true,
+    );
+  }
   assert.equal(result?.result?.degrees, 0);
   capture.reset();
-  assert.equal(capture.update(fusedTilt({ at: 1, acceleration: { x: 0, y: 0, z: 0 }, accelerationIncludingGravity: { x: 9.5, y: 0, z: 2 }, rotationSpeed: 0 }), true).progress, 0);
+  assert.equal(
+    capture.update(
+      fusedTilt({
+        at: 1,
+        acceleration: { x: 0, y: 0, z: 0 },
+        accelerationIncludingGravity: { x: 7.5, y: 0, z: 6.3 },
+        rotationSpeed: 0,
+      }),
+      true,
+    ).progress,
+    0,
+  );
 });
