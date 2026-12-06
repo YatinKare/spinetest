@@ -55,15 +55,18 @@ export function isOppositeLandscape(input: MotionInput): boolean {
 }
 export const STABLE_MS = 2000;
 export const MIN_STABLE_SAMPLES = 25;
-export const READING_RANGE_DEGREES = 2.0;
-export const READING_ACCELERATION_CAP = 0.6;
-export const CALIBRATION_RANGE_DEGREES = 0.8;
-export const CALIBRATION_ACCELERATION_CAP = 0.2;
-export const ROTATION_SPEED_CAP = 2;
-export const CALIBRATION_CROSS_TILT_CAP = 5;
-export const READING_CROSS_TILT_CAP = 12;
+export const READING_RANGE_DEGREES = 5.0;
+export const READING_ACCELERATION_CAP = 2.0;
+export const READING_ROTATION_SPEED_CAP = 25;
+export const CALIBRATION_RANGE_DEGREES = 1.5;
+export const CALIBRATION_ACCELERATION_CAP = 0.6;
+export const CALIBRATION_ROTATION_SPEED_CAP = 8;
+export const ROTATION_SPEED_CAP = READING_ROTATION_SPEED_CAP;
+export const CALIBRATION_CROSS_TILT_CAP = 30;
+export const READING_CROSS_TILT_CAP = 30;
 export const CALIBRATION_ANGLE_CAP = 5;
 export const READING_ANGLE_CAP = 45;
+export const REPOSITION_CROSS_TILT_THRESHOLD = 35;
 export class SteadyCapture {
   private samples: TiltSample[] = [];
   private captured = false;
@@ -82,7 +85,7 @@ export class SteadyCapture {
     if (
       !sample ||
       sample.acceleration > (calibration ? CALIBRATION_ACCELERATION_CAP : READING_ACCELERATION_CAP) ||
-      sample.rotationSpeed > ROTATION_SPEED_CAP ||
+      sample.rotationSpeed > (calibration ? CALIBRATION_ROTATION_SPEED_CAP : READING_ROTATION_SPEED_CAP) ||
       Math.abs(sample.crossTilt) > (calibration ? CALIBRATION_CROSS_TILT_CAP : READING_CROSS_TILT_CAP) ||
       Math.abs(sample.degrees) > (calibration ? CALIBRATION_ANGLE_CAP : READING_ANGLE_CAP)
     ) {
@@ -93,12 +96,13 @@ export class SteadyCapture {
     if (last && (sample.at - last.at > 160 || sample.at <= last.at))
       this.samples = [];
     this.samples.push(sample);
-    const values = this.samples.map((s) => s.degrees);
-    let min = Math.min(...values),
-      max = Math.max(...values);
-    if (max - min > (calibration ? CALIBRATION_RANGE_DEGREES : READING_RANGE_DEGREES)) {
-      this.samples = [sample];
-      min = max = sample.degrees;
+    const rangeCap = calibration ? CALIBRATION_RANGE_DEGREES : READING_RANGE_DEGREES;
+    let min = Math.min(...this.samples.map((s) => s.degrees)),
+      max = Math.max(...this.samples.map((s) => s.degrees));
+    while (this.samples.length > 1 && max - min > rangeCap) {
+      this.samples.shift();
+      min = Math.min(...this.samples.map((s) => s.degrees));
+      max = Math.max(...this.samples.map((s) => s.degrees));
     }
     const elapsed = sample.at - this.samples[0]!.at;
     if (elapsed < STABLE_MS || this.samples.length < MIN_STABLE_SAMPLES)
@@ -125,7 +129,7 @@ export class RepositionGate {
     const moving =
       sample &&
       (Math.abs(sample.degrees - this.previousDegrees) > 12 ||
-        Math.abs(sample.crossTilt) > 25);
+        Math.abs(sample.crossTilt) > REPOSITION_CROSS_TILT_THRESHOLD);
     this.consecutive = moving ? this.consecutive + 1 : 0;
     if (this.consecutive >= 4) this.moved = true;
     return this.moved;

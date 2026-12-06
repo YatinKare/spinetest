@@ -31,7 +31,8 @@ import {
   SteadyCapture,
   CALIBRATION_ACCELERATION_CAP,
   READING_ACCELERATION_CAP,
-  ROTATION_SPEED_CAP,
+  CALIBRATION_ROTATION_SPEED_CAP,
+  READING_ROTATION_SPEED_CAP,
   CALIBRATION_CROSS_TILT_CAP,
   READING_CROSS_TILT_CAP,
   CALIBRATION_ANGLE_CAP,
@@ -339,7 +340,8 @@ export function RotationFlow({ assessment, onSave, onClose }: RotationProps) {
                   : "Check the phone’s placement"
                 : sample.acceleration >
                       (currentPhase === "calibration" ? CALIBRATION_ACCELERATION_CAP : READING_ACCELERATION_CAP) ||
-                    sample.rotationSpeed > ROTATION_SPEED_CAP
+                    sample.rotationSpeed >
+                      (currentPhase === "calibration" ? CALIBRATION_ROTATION_SPEED_CAP : READING_ROTATION_SPEED_CAP)
                   ? "Let the phone settle"
                   : currentPhase === "calibration"
                     ? "Calibrating…"
